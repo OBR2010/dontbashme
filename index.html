@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DON'T BASH ME MATE</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bangers&family=Permanent+Marker&family=Patrick+Hand:wght@400&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden}
+
+body {
+  background:#fffde7;
+  font-family:'Patrick Hand',cursive;
+  display:flex;flex-direction:column;
+}
+
+/* NOTEBOOK PAPER */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    linear-gradient(90deg, transparent 54px, #f48fb1 54px, #f48fb1 57px, transparent 57px),
+    repeating-linear-gradient(transparent,transparent 31px,#90caf9 31px,#90caf9 32px);
+}
+/* Red margin line */
+body::after{
+  content:'';position:fixed;top:0;left:57px;width:3px;height:100%;
+  background:#f48fb1;pointer-events:none;z-index:1;opacity:.5;
+}
+
+/* ═══ TOP BAR ═══ */
+#topbar{
+  position:relative;z-index:10;flex-shrink:0;
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  padding:6px 14px;
+  background:linear-gradient(135deg,#fff9c4,#fffde7);
+  border-bottom:4px solid #1a1a1a;
+}
+#game-title{
+  font-family:'Bangers',cursive;font-size:26px;letter-spacing:3px;
+  color:#d32f2f;text-shadow:2px 2px 0 #333,-1px -1px 0 #333;
+  white-space:nowrap;margin-right:4px;
+}
+.chip{
+  font-family:'Bangers',cursive;font-size:15px;
+  background:#fff;border:3px solid #333;border-radius:8px;
+  padding:1px 9px;box-shadow:2px 2px 0 #333;white-space:nowrap;
+}
+.chip.red{color:#c62828;border-color:#c62828;box-shadow:2px 2px 0 #c62828}
+.chip.blue{color:#1565c0;border-color:#1565c0;box-shadow:2px 2px 0 #1565c0}
+.chip.green{color:#2e7d32;border-color:#2e7d32;box-shadow:2px 2px 0 #2e7d32}
+.chip.purple{color:#6a1b9a;border-color:#6a1b9a;box-shadow:2px 2px 0 #6a1b9a}
+.chip.orange{color:#e65100;border-color:#e65100;box-shadow:2px 2px 0 #e65100}
+
+/* ═══ SCENE ═══ */
+#scene{
+  position:relative;z-index:5;flex:1;overflow:hidden;min-height:0;
+}
+#scene-svg{position:absolute;inset:0;width:100%;height:100%}
+
+/* ═══ SPEECH BUBBLES ═══ */
+.bub{
+  position:absolute;z-index:30;
+  background:#fff;border:3px solid #1a1a1a;border-radius:16px;
+  padding:7px 11px;font-size:13px;font-weight:700;color:#1a1a1a;
+  max-width:190px;line-height:1.3;
+  box-shadow:3px 3px 0 #1a1a1a;
+  display:none;pointer-events:none;
+  animation:popIn .18s ease-out;
+}
+.bub.show{display:block}
+@keyframes popIn{
+  from{transform:scale(.5) rotate(-3deg);opacity:0}
+  to{transform:scale(1) rotate(0deg);opacity:1}
+}
+.bub::after{content:'';position:absolute;width:0;height:0}
+.bub.tl::after{border-top:9px solid transparent;border-bottom:9px solid transparent;border-right:13px solid #1a1a1a;right:100%;top:12px}
+.bub.tr::after{border-top:9px solid transparent;border-bottom:9px solid transparent;border-left:13px solid #1a1a1a;left:100%;top:12px}
+.bub.td::after{border-left:9px solid transparent;border-right:9px solid transparent;border-top:13px solid #1a1a1a;top:100%;left:50%;transform:translateX(-50%)}
+.bub.tu::after{border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:13px solid #1a1a1a;bottom:100%;left:50%;transform:translateX(-50%)}
+
+/* Wobble for angry bubbles */
+@keyframes wobble{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1deg)}}
+.bub.angry-bub{animation:wobble .2s infinite,popIn .18s ease-out}
+
+/* ═══ ANGER BARS ═══ */
+.abar-wrap{
+  position:absolute;z-index:20;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+}
+.abar-name{
+  font-family:'Bangers',cursive;font-size:14px;color:#1a1a1a;
+  white-space:nowrap;
+  background:rgba(255,255,255,.8);border-radius:4px;padding:0 4px;
+}
+.abar-track{
+  width:88px;height:13px;
+  border:2.5px solid #1a1a1a;background:#fff;border-radius:7px;overflow:hidden;
+  box-shadow:2px 2px 0 #1a1a1a;
+}
+.abar-fill{
+  height:100%;background:#66bb6a;
+  transition:width .5s,background .5s;
+  position:relative;
+}
+/* striped danger fill */
+.abar-fill.danger{
+  background:repeating-linear-gradient(45deg,#d32f2f,#d32f2f 6px,#ff5252 6px,#ff5252 12px);
+}
+
+/* ═══ BOTTOM PANEL ═══ */
+#bottom{
+  position:relative;z-index:10;flex-shrink:0;
+  background:linear-gradient(135deg,#fff9c4,#fffde7);
+  border-top:4px solid #1a1a1a;
+  padding:8px 12px 10px;
+}
+/* escape row */
+#esc-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+#esc-lbl{font-family:'Bangers',cursive;font-size:13px;white-space:nowrap}
+#esc-track{flex:1;height:13px;border:2.5px solid #1a1a1a;background:#fff;border-radius:7px;overflow:hidden;box-shadow:2px 2px 0 #1a1a1a}
+#esc-fill{height:100%;background:#42a5f5;transition:width .4s}
+#esc-lives{font-family:'Bangers',cursive;font-size:13px;white-space:nowrap}
+
+/* situation */
+#sit-box{
+  background:#fff176;border:3px solid #1a1a1a;border-radius:13px;
+  padding:8px 14px;margin-bottom:8px;
+  font-family:'Bangers',cursive;font-size:17px;color:#1a1a1a;
+  text-align:center;box-shadow:4px 4px 0 #1a1a1a;
+  min-height:44px;display:flex;align-items:center;justify-content:center;
+  line-height:1.3;
+}
+
+/* choices */
+#choices{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cbtn{
+  background:#fff;border:3px solid #1a1a1a;border-radius:10px;
+  padding:8px 10px;
+  font-family:'Patrick Hand',cursive;font-size:12px;font-weight:700;
+  color:#1a1a1a;cursor:pointer;text-align:left;line-height:1.4;
+  box-shadow:3px 3px 0 #1a1a1a;
+  transition:transform .1s,box-shadow .1s;
+  position:relative;
+}
+.cbtn:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 #1a1a1a;background:#fffde7}
+.cbtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #1a1a1a}
+.cbtn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:3px 3px 0 #1a1a1a}
+.ctag{
+  display:inline-block;font-family:'Bangers',cursive;font-size:10px;
+  letter-spacing:.5px;padding:1px 5px;border-radius:4px;
+  border:2px solid #1a1a1a;margin-right:4px;vertical-align:middle;
+}
+.t-beg{background:#90caf9}
+.t-smart{background:#a5d6a7}
+.t-bold{background:#ffcc80}
+.t-wild{background:#f48fb1}
+.t-distract{background:#ce93d8}
+.t-aussie{background:#ff8f00;color:#fff}
+
+/* star rating on choice */
+.cbtn .star{
+  position:absolute;top:4px;right:6px;
+  font-size:9px;opacity:.7;
+}
+
+/* ═══ OVERLAY ═══ */
+#overlay{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(0,0,0,.78);
+  display:flex;align-items:center;justify-content:center;
+}
+#overlay.hidden{display:none}
+.obox{
+  background:#fffde7;border:5px solid #1a1a1a;border-radius:20px;
+  padding:26px 34px;text-align:center;
+  box-shadow:10px 10px 0 #1a1a1a;
+  max-width:480px;width:93%;
+  position:relative;
+}
+/* doodle corners */
+.obox::before,.obox::after{
+  content:'★';
+  font-size:24px;color:#f9a825;
+  position:absolute;
+}
+.obox::before{top:10px;left:14px}
+.obox::after{top:10px;right:14px}
+.otitle{
+  font-family:'Bangers',cursive;font-size:50px;letter-spacing:3px;
+  line-height:1;margin-bottom:6px;
+  color:#d32f2f;
+  text-shadow:3px 3px 0 #1a1a1a;
+}
+.osub{font-size:14px;color:#444;margin-bottom:16px;line-height:1.6}
+.ostats{
+  background:#fff;border:2px solid #1a1a1a;border-radius:10px;
+  padding:10px;margin-bottom:14px;font-size:13px;
+  text-align:left;line-height:2.1;
+  box-shadow:2px 2px 0 #1a1a1a;
+}
+.ostats b{color:#d32f2f}
+.obtn{
+  display:block;width:100%;margin-top:8px;
+  background:#fff176;border:3px solid #1a1a1a;border-radius:12px;
+  padding:12px;font-family:'Bangers',cursive;font-size:24px;letter-spacing:2px;
+  color:#1a1a1a;cursor:pointer;box-shadow:5px 5px 0 #1a1a1a;
+  transition:transform .1s,box-shadow .1s;
+}
+.obtn:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 #1a1a1a}
+.obtn:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #1a1a1a}
+.obtn.red{background:#ef9a9a}
+.obtn.green{background:#a5d6a7}
+
+/* ═══ FLASH ═══ */
+#flash{
+  position:fixed;top:66px;left:50%;transform:translateX(-50%);
+  z-index:400;pointer-events:none;
+  font-family:'Bangers',cursive;font-size:28px;letter-spacing:2px;
+  padding:7px 22px;border:4px solid #1a1a1a;border-radius:14px;
+  box-shadow:5px 5px 0 #1a1a1a;white-space:nowrap;
+  opacity:0;transition:opacity .15s;
+}
+#flash.show{opacity:1}
+
+/* ═══ HIT WORDS ═══ */
+.hitw{
+  position:fixed;pointer-events:none;z-index:500;
+  font-family:'Bangers',cursive;font-size:44px;letter-spacing:2px;
+  -webkit-text-stroke:2px #1a1a1a;
+  animation:hitfly .65s ease-out forwards;
+}
+@keyframes hitfly{
+  0%{opacity:1;transform:scale(.4) rotate(-20deg)}
+  40%{opacity:1;transform:scale(1.6) rotate(12deg)}
+  100%{opacity:0;transform:scale(2) rotate(20deg) translateY(-70px)}
+}
+
+/* ═══ STAR BURST (good pick) ═══ */
+.starburst{
+  position:fixed;pointer-events:none;z-index:500;
+  font-size:36px;
+  animation:starfly .7s ease-out forwards;
+}
+@keyframes starfly{
+  0%{opacity:1;transform:scale(.4)}
+  50%{opacity:1;transform:scale(1.4) translateY(-20px)}
+  100%{opacity:0;transform:scale(1) translateY(-60px)}
+}
+
+/* ═══ SHAKE ═══ */
+@keyframes bigshake{
+  0%,100%{transform:translate(0,0) rotate(0)}
+  15%{transform:translate(-10px,6px) rotate(-1deg)}
+  30%{transform:translate(10px,-6px) rotate(1deg)}
+  45%{transform:translate(-7px,10px) rotate(-.5deg)}
+  60%{transform:translate(7px,-4px) rotate(.5deg)}
+  75%{transform:translate(-5px,4px)}
+  90%{transform:translate(5px,-2px)}
+}
+.shake{animation:bigshake .4s ease-out}
+
+/* ═══ COMBO ═══ */
+#combo-display{
+  position:fixed;top:70px;right:20px;z-index:300;pointer-events:none;
+  font-family:'Bangers',cursive;font-size:36px;letter-spacing:2px;
+  color:#f9a825;-webkit-text-stroke:2px #1a1a1a;
+  opacity:0;transition:opacity .2s;
+}
+#combo-display.show{opacity:1;animation:comboPop .3s ease-out}
+@keyframes comboPop{
+  0%{transform:scale(.5)}50%{transform:scale(1.3)}100%{transform:scale(1)}
+}
+
+/* ═══ SPECIAL EVENT BANNER ═══ */
+#event-banner{
+  position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:350;
+  font-family:'Bangers',cursive;font-size:22px;letter-spacing:2px;
+  background:#ff7043;color:#fff;border:3px solid #1a1a1a;
+  border-radius:12px;padding:6px 22px;box-shadow:4px 4px 0 #1a1a1a;
+  opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;
+}
+#event-banner.show{opacity:1}
+
+/* ═══ SCRIBBLE DOODLES ═══ */
+.doodle{position:absolute;pointer-events:none;z-index:2;opacity:.35}
+
+/* scrollbar minimal */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:#ccc;border-radius:4px}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div id="topbar">
+  <div id="game-title">💀 DON'T BASH ME</div>
+  <div class="chip red">❤️ <span id="s-hp">100</span></div>
+  <div class="chip blue">🌊 Round <span id="s-round">1</span></div>
+  <div class="chip green">⏱ <span id="s-time">0s</span></div>
+  <div class="chip orange">🔥 Combo <span id="s-combo">x1</span></div>
+  <div class="chip purple">✅ <span id="s-good">0</span> 💀 <span id="s-bad">0</span></div>
+</div>
+
+<!-- SCENE -->
+<div id="scene">
+  <svg id="scene-svg" viewBox="0 0 800 330" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+
+    <!-- ── BACKGROUND DOODLES ── -->
+    <!-- Woolies sign top right -->
+    <rect x="660" y="8" width="130" height="32" rx="8" fill="#00aa46" stroke="#1a1a1a" stroke-width="2.5"/>
+    <text x="725" y="29" text-anchor="middle" font-family="Bangers,cursive" font-size="18" fill="#fff" letter-spacing="1">WOOLWORTHS</text>
+    <!-- Car park lines -->
+    <line x1="0" y1="305" x2="800" y2="305" stroke="#1a1a1a" stroke-width="3"/>
+    <line x1="60" y1="270" x2="60" y2="305" stroke="#f9a825" stroke-width="2.5" stroke-dasharray="8,4"/>
+    <line x1="160" y1="270" x2="160" y2="305" stroke="#f9a825" stroke-width="2.5" stroke-dasharray="8,4"/>
+    <line x1="640" y1="270" x2="640" y2="305" stroke="#f9a825" stroke-width="2.5" stroke-dasharray="8,4"/>
+    <line x1="740" y1="270" x2="740" y2="305" stroke="#f9a825" stroke-width="2.5" stroke-dasharray="8,4"/>
+    <!-- Graffiti squiggle on wall -->
+    <text x="20" y="60" font-family="Permanent Marker,cursive" font-size="13" fill="#b0bec5" transform="rotate(-8,20,60)">DAZZA WAS ERE</text>
+    <text x="700" y="55" font-family="Permanent Marker,cursive" font-size="11" fill="#b0bec5" transform="rotate(5,700,55)">no cap fr fr</text>
+    <!-- Shadow circles under feet -->
+    <ellipse cx="150" cy="308" rx="28" ry="5" fill="rgba(0,0,0,.12)"/>
+    <ellipse cx="650" cy="308" rx="28" ry="5" fill="rgba(0,0,0,.12)"/>
+    <ellipse cx="400" cy="308" rx="28" ry="5" fill="rgba(0,0,0,.12)"/>
+    <ellipse cx="400" cy="308" rx="18" ry="4" fill="rgba(0,0,0,.1)"/>
+
+    <!-- ── DAZZA (left) ── -->
+    <g id="dazza-g">
+      <!-- BODY BG colour blob -->
+      <ellipse cx="150" cy="185" rx="32" ry="60" fill="#bbdefb" opacity=".5"/>
+      <!-- Head -->
+      <circle cx="150" cy="70" r="42" fill="#fff9c4" stroke="#1a1a1a" stroke-width="3.5"/>
+      <!-- Hair scribbles -->
+      <path d="M115,45 Q130,28 150,26 Q170,28 185,45" fill="none" stroke="#1a1a1a" stroke-width="3" stroke-linecap="round"/>
+      <path d="M118,40 Q122,30 128,32" fill="none" stroke="#1a1a1a" stroke-width="2"/>
+      <path d="M182,40 Q178,30 172,32" fill="none" stroke="#1a1a1a" stroke-width="2"/>
+      <!-- Face -->
+      <text id="dazza-face" x="150" y="83" text-anchor="middle" font-size="36">😤</text>
+      <!-- Neck -->
+      <rect x="143" y="110" width="14" height="18" fill="#fff9c4" stroke="#1a1a1a" stroke-width="2.5"/>
+      <!-- Body / shirt -->
+      <rect x="110" y="126" width="80" height="90" rx="10" fill="#64b5f6" stroke="#1a1a1a" stroke-width="3.5"/>
+      <text x="150" y="163" text-anchor="middle" font-family="Bangers,cursive" font-size="13" fill="#1a1a1a">NIKE</text>
+      <path d="M125,155 Q150,165 175,155" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-dasharray="3,2"/>
+      <!-- Arms -->
+      <line id="dazza-arm-l" x1="110" y1="145" x2="55" y2="195" stroke="#1a1a1a" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="55" cy="197" r="8" fill="#fff9c4" stroke="#1a1a1a" stroke-width="2.5"/>
+      <line id="dazza-arm-r" x1="190" y1="145" x2="245" y2="185" stroke="#1a1a1a" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="245" cy="187" r="8" fill="#fff9c4" stroke="#1a1a1a" stroke-width="2.5"/>
+      <!-- Fist indicator when angry -->
+      <text id="dazza-fist" x="260" y="185" font-size="18" opacity="0">✊</text>
+      <!-- Legs -->
+      <rect x="120" y="214" width="26" height="60" rx="6" fill="#37474f" stroke="#1a1a1a" stroke-width="3"/>
+      <rect x="154" y="214" width="26" height="60" rx="6" fill="#37474f" stroke="#1a1a1a" stroke-width="3"/>
+      <!-- Shoes -->
+      <rect x="112" y="266" width="34" height="16" rx="6" fill="#1a1a1a"/>
+      <rect x="148" y="266" width="34" height="16" rx="6" fill="#1a1a1a"/>
+      <rect x="114" y="266" width="10" height="8" rx="2" fill="#fff" opacity=".4"/>
+      <rect x="150" y="266" width="10" height="8" rx="2" fill="#fff" opacity=".4"/>
+      <!-- Name tag -->
+      <rect x="108" y="287" width="84" height="22" rx="7" fill="#fff176" stroke="#1a1a1a" stroke-width="2.5"/>
+      <text x="150" y="303" text-anchor="middle" font-family="Bangers,cursive" font-size="16" fill="#1a1a1a" letter-spacing="1">DAZZA</text>
+    </g>
+
+    <!-- ── SHAZZA (right) ── -->
+    <g id="shazza-g">
+      <ellipse cx="650" cy="185" rx="32" ry="60" fill="#f8bbd0" opacity=".5"/>
+      <circle cx="650" cy="70" r="42" fill="#fff9c4" stroke="#1a1a1a" stroke-width="3.5"/>
+      <!-- Buzzcut lines -->
+      <line x1="615" y1="38" x2="615" y2="50" stroke="#1a1a1a" stroke-width="2.5"/>
+      <line x1="625" y1="34" x2="625" y2="46" stroke="#1a1a1a" stroke-width="2.5"/>
+      <line x1="635" y1="31" x2="635" y2="43" stroke="#1a1a1a" stroke-width="2.5"/>
+      <line x1="645" y1="30" x2="645" y2="42" stroke="#1a1a1a" stroke-width="2.5"/>
+      <line x1="655" y1="30" x2="655" y2="42" stroke="#1a1a1a" stroke-width="2.5"/>
+      <line x1="665" y1="31" x2="665" y2="43" stroke="#1a1a1a" stroke-width="2.5"/>
+      <line x1="675" y1="34" x2="675" y2="46" stroke="#1a1a1a" stroke-width="2.5"/>
+      <line x1="685" y1="38" x2="685" y2="50" stroke="#1a1a1a" stroke-width="2.5"/>
+      <text id="shazza-face" x="650" y="83" text-anchor="middle" font-size="36">😠</text>
+      <rect x="643" y="110" width="14" height="18" fill="#fff9c4" stroke="#1a1a1a" stroke-width="2.5"/>
+      <rect x="610" y="126" width="80" height="90" rx="10" fill="#ef9a9a" stroke="#1a1a1a" stroke-width="3.5"/>
+      <text x="650" y="163" text-anchor="middle" font-family="Bangers,cursive" font-size="12" fill="#1a1a1a">TRAKIE</text>
+      <line id="shazza-arm-r" x1="690" y1="145" x2="745" y2="195" stroke="#1a1a1a" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="745" cy="197" r="8" fill="#fff9c4" stroke="#1a1a1a" stroke-width="2.5"/>
+      <line id="shazza-arm-l" x1="610" y1="145" x2="555" y2="185" stroke="#1a1a1a" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="555" cy="187" r="8" fill="#fff9c4" stroke="#1a1a1a" stroke-width="2.5"/>
+      <text id="shazza-fist" x="730" y="193" font-size="18" opacity="0">✊</text>
+      <rect x="620" y="214" width="26" height="60" rx="6" fill="#1565c0" stroke="#1a1a1a" stroke-width="3"/>
+      <rect x="654" y="214" width="26" height="60" rx="6" fill="#1565c0" stroke="#1a1a1a" stroke-width="3"/>
+      <rect x="612" y="266" width="34" height="16" rx="6" fill="#1a1a1a"/>
+      <rect x="648" y="266" width="34" height="16" rx="6" fill="#1a1a1a"/>
+      <rect x="614" y="266" width="10" height="8" rx="2" fill="#fff" opacity=".4"/>
+      <rect x="650" y="266" width="10" height="8" rx="2" fill="#fff" opacity=".4"/>
+      <rect x="608" y="287" width="84" height="22" rx="7" fill="#f48fb1" stroke="#1a1a1a" stroke-width="2.5"/>
+      <text x="650" y="303" text-anchor="middle" font-family="Bangers,cursive" font-size="16" fill="#1a1a1a" letter-spacing="1">SHAZZA</text>
+    </g>
+
+    <!-- ── BAZZA (top centre) ── -->
+    <g id="bazza-g">
+      <ellipse cx="400" cy="185" rx="36" ry="62" fill="#ffe082" opacity=".4"/>
+      <circle cx="400" cy="52" r="46" fill="#fff9c4" stroke="#1a1a1a" stroke-width="3.5"/>
+      <!-- Moustache -->
+      <path d="M378,72 Q390,80 400,76 Q410,80 422,72" fill="#795548" stroke="#1a1a1a" stroke-width="2"/>
+      <!-- Bald head shine -->
+      <ellipse cx="390" cy="36" rx="10" ry="6" fill="rgba(255,255,255,.6)" transform="rotate(-20,390,36)"/>
+      <text id="bazza-face" x="400" y="64" text-anchor="middle" font-size="38">😡</text>
+      <rect x="392" y="96" width="16" height="18" fill="#fff9c4" stroke="#1a1a1a" stroke-width="2.5"/>
+      <!-- Bigger body for Bazza (he's the unit) -->
+      <rect x="355" y="112" width="90" height="98" rx="10" fill="#a5d6a7" stroke="#1a1a1a" stroke-width="3.5"/>
+      <text x="400" y="153" text-anchor="middle" font-family="Bangers,cursive" font-size="11" fill="#1a1a1a">WIFE</text>
+      <text x="400" y="168" text-anchor="middle" font-family="Bangers,cursive" font-size="11" fill="#1a1a1a">BEATER</text>
+      <!-- Tattoo scribble -->
+      <path d="M358,155 Q362,162 358,169 Q354,176 358,183" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
+      <line id="bazza-arm-l" x1="357" y1="132" x2="295" y2="175" stroke="#1a1a1a" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="293" cy="177" r="10" fill="#fff9c4" stroke="#1a1a1a" stroke-width="2.5"/>
+      <line id="bazza-arm-r" x1="443" y1="132" x2="505" y2="175" stroke="#1a1a1a" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="507" cy="177" r="10" fill="#fff9c4" stroke="#1a1a1a" stroke-width="2.5"/>
+      <text id="bazza-fist-l" x="276" y="177" font-size="20" opacity="0">✊</text>
+      <text id="bazza-fist-r" x="512" y="177" font-size="20" opacity="0">✊</text>
+      <rect x="365" y="208" width="30" height="65" rx="7" fill="#37474f" stroke="#1a1a1a" stroke-width="3"/>
+      <rect x="405" y="208" width="30" height="65" rx="7" fill="#37474f" stroke="#1a1a1a" stroke-width="3"/>
+      <rect x="356" y="264" width="40" height="18" rx="7" fill="#1a1a1a"/>
+      <rect x="398" y="264" width="40" height="18" rx="7" fill="#1a1a1a"/>
+      <rect x="358" y="264" width="12" height="9" rx="2" fill="#fff" opacity=".4"/>
+      <rect x="400" y="264" width="12" height="9" rx="2" fill="#fff" opacity=".4"/>
+      <rect x="356" y="287" width="88" height="22" rx="7" fill="#ffcc02" stroke="#1a1a1a" stroke-width="2.5"/>
+      <text x="400" y="303" text-anchor="middle" font-family="Bangers,cursive" font-size="16" fill="#1a1a1a" letter-spacing="1">BAZZA</text>
+    </g>
+
+    <!-- ── PLAYER (you) ── -->
+    <g id="player-g">
+      <!-- nervous shimmy bg -->
+      <ellipse cx="400" cy="250" rx="22" ry="46" fill="#fffde7" opacity=".6"/>
+      <circle cx="400" cy="185" r="28" fill="#fff9c4" stroke="#1a1a1a" stroke-width="3"/>
+      <!-- Sweat drops -->
+      <g id="sweat-g" opacity="0">
+        <text x="376" y="178" font-size="14">💧</text>
+        <text x="420" y="182" font-size="11">💧</text>
+        <text x="382" y="196" font-size="10">💧</text>
+      </g>
+      <text id="player-face" x="400" y="195" text-anchor="middle" font-size="24">😰</text>
+      <!-- Body -->
+      <rect x="383" y="212" width="34" height="52" rx="7" fill="#eeeeee" stroke="#1a1a1a" stroke-width="2.5"/>
+      <text x="400" y="236" text-anchor="middle" font-family="Bangers,cursive" font-size="9" fill="#888">YOU</text>
+      <!-- Arms up surrendering when hp low -->
+      <line id="p-arm-l" x1="385" y1="222" x2="358" y2="245" stroke="#1a1a1a" stroke-width="3.5" stroke-linecap="round"/>
+      <line id="p-arm-r" x1="415" y1="222" x2="442" y2="245" stroke="#1a1a1a" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="400" y1="264" x2="382" y2="304" stroke="#1a1a1a" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="400" y1="264" x2="418" y2="304" stroke="#1a1a1a" stroke-width="3.5" stroke-linecap="round"/>
+      <!-- HP bar above player -->
+      <rect x="370" y="158" width="60" height="10" rx="5" fill="#fff" stroke="#1a1a1a" stroke-width="2"/>
+      <rect x="371" y="159" width="58" height="8" rx="4" fill="#ef5350" id="player-hp-fill"/>
+      <text x="400" y="308" text-anchor="middle" font-family="Bangers,cursive" font-size="14" fill="#1a1a1a">YOU</text>
+    </g>
+
+    <!-- Motion lines (shown when angry) -->
+    <g id="motion-lines" opacity="0">
+      <line x1="215" y1="155" x2="255" y2="165" stroke="#1a1a1a" stroke-width="2.5" stroke-dasharray="6,4" stroke-linecap="round"/>
+      <line x1="218" y1="170" x2="256" y2="175" stroke="#1a1a1a" stroke-width="2" stroke-dasharray="5,4" stroke-linecap="round"/>
+      <line x1="585" y1="155" x2="545" y2="165" stroke="#1a1a1a" stroke-width="2.5" stroke-dasharray="6,4" stroke-linecap="round"/>
+      <line x1="582" y1="170" x2="544" y2="175" stroke="#1a1a1a" stroke-width="2" stroke-dasharray="5,4" stroke-linecap="round"/>
+    </g>
+
+    <!-- Anger stars above heads when maxed -->
+    <g id="anger-stars-d" opacity="0">
+      <text x="128" y="22" font-size="16">💢</text><text x="155" y="18" font-size="14">⚡</text><text x="176" y="24" font-size="12">💢</text>
+    </g>
+    <g id="anger-stars-s" opacity="0">
+      <text x="628" y="22" font-size="16">💢</text><text x="655" y="18" font-size="14">⚡</text><text x="676" y="24" font-size="12">💢</text>
+    </g>
+    <g id="anger-stars-b" opacity="0">
+      <text x="378" y="5" font-size="16">💢</text><text x="402" y="3" font-size="14">⚡</text><text x="423" y="7" font-size="12">💢</text>
+    </g>
+
+  </svg>
+
+  <!-- HTML Bubbles overlaid -->
+  <div class="bub tl" id="bub-dazza"  style="left:24%;top:12%"></div>
+  <div class="bub tr" id="bub-shazza" style="right:3%;top:12%"></div>
+  <div class="bub td" id="bub-bazza"  style="left:50%;top:3%;transform:translateX(-50%)"></div>
+  <div class="bub tu" id="bub-player" style="left:50%;top:59%;transform:translateX(-50%);background:#fffde7"></div>
+
+  <!-- Anger bars -->
+  <div class="abar-wrap" style="left:5px;top:6px">
+    <div class="abar-name">😤 DAZZA</div>
+    <div class="abar-track"><div class="abar-fill" id="af-0"></div></div>
+  </div>
+  <div class="abar-wrap" style="right:5px;top:6px;align-items:flex-end">
+    <div class="abar-name">😠 SHAZZA</div>
+    <div class="abar-track"><div class="abar-fill" id="af-1"></div></div>
+  </div>
+  <div class="abar-wrap" style="left:50%;top:6px;transform:translateX(-50%)">
+    <div class="abar-name">😡 BAZZA</div>
+    <div class="abar-track"><div class="abar-fill" id="af-2"></div></div>
+  </div>
+</div>
+
+<!-- BOTTOM -->
+<div id="bottom">
+  <div id="esc-row">
+    <div id="esc-lbl">🏃 ESCAPE</div>
+    <div id="esc-track"><div id="esc-fill"></div></div>
+    <div id="esc-lives">Lives: <span id="s-esc">3</span></div>
+  </div>
+  <div id="sit-box">loading...</div>
+  <div id="choices"></div>
+</div>
+
+<!-- OVERLAY -->
+<div id="overlay">
+  <div class="obox">
+    <div class="otitle" id="ov-title">💀 DON'T BASH ME</div>
+    <div class="osub" id="ov-sub">Three absolute units have cornered ya behind Woolies.<br>Talk. Your. Way. Out. Or don't. Probably won't.</div>
+    <div class="ostats" id="ov-stats" style="display:none"></div>
+    <button class="obtn green" id="ov-btn" onclick="startGame()">▶ START YAPPING</button>
+    <div id="ov-extra" style="margin-top:8px;font-size:13px;color:#666;font-style:italic"></div>
+  </div>
+</div>
+
+<!-- FLASH / COMBO / EVENTS -->
+<div id="flash"></div>
+<div id="combo-display"></div>
+<div id="event-banner"></div>
+
+<script>
+// ══════════════════════════════════════════════════
+//  DON'T BASH ME  — 200+ dialogue expanded edition
+// ══════════════════════════════════════════════════
+
+// ── SITUATION DATABASE ────────────────────────────
+// Each choice: text, tag, hp (damage if +, escape if -), ad:[dazza,shazza,bazza], replies:[{b,t}]
+var SITS = [
+
+// ════ ROUND 1 — OPENER SITUATIONS ════════════════
+
+{id:'r1a',min:1,text:'"Oi mate — empty ya pockets or we\'re gonna bash ya." — DAZZA',sp:0,ch:[
+  {text:"Please don't — I have a disability!",tag:'beg',hp:8,ad:[14,5,3],
+   r:[{b:0,t:'"So did my mum and I HATED that b****"'},{b:2,t:'"SAME DAZZA SAME 🤝"'}]},
+  {text:"My dad's a cop. He drives past here every arvo.",tag:'bold',hp:5,ad:[8,13,4],
+   r:[{b:1,t:'"Cool. Mine\'s in jail. Your point?"'},{b:0,t:'"BASH HIM ANYWAY"'}]},
+  {text:"Hang on — is that Sharon from Maccas over there?! 👀",tag:'distract',hp:-5,ad:[-8,18,-10],
+   r:[{b:1,t:'"WHERE?! ...There\'s no one there ya dog"'},{b:0,t:'"Nice try. BASH HIM."'}]},
+  {text:"You go to St Brendan's yeah? I know your whole crew.",tag:'smart',hp:0,ad:[-12,-5,5],
+   r:[{b:0,t:'"...yeah? How\'d ya know"'},{b:2,t:'"Dazza ya going soft mate"'}]},
+]},
+
+{id:'r1b',min:1,text:'"Whatcha LOOKIN\' AT?!" — BAZZA cracks his knuckles',sp:2,ch:[
+  {text:"Nothing mate — legally blind in one eye. Can't help it.",tag:'beg',hp:5,ad:[3,3,14],
+   r:[{b:2,t:'"Which eye?"'},{b:1,t:'"Doesn\'t matter — bash him in both"'}]},
+  {text:"Your shoes honestly. They are absolute FIRE.",tag:'smart',hp:-10,ad:[-15,-5,-12],
+   r:[{b:2,t:'"...they ARE aren\'t they 😌"'},{b:0,t:'"BAZZA FOCUS"'}]},
+  {text:"That CCTV camera directly behind you. 📷",tag:'bold',hp:-5,ad:[-8,-8,25],
+   r:[{b:2,t:'"..." *slowly looks up*'},{b:0,t:'"There\'s no camera. BASH HIM."'}]},
+  {text:"On my way to a funeral mate. Having a rough day.",tag:'beg',hp:3,ad:[5,-6,8],
+   r:[{b:1,t:'"We\'ll give ya something to cry about"'}]},
+]},
+
+{id:'r1c',min:1,text:'"You bumped me cousin last week and didn\'t say sorry." — SHAZZA',sp:1,ch:[
+  {text:"I'm so sorry — I have severe social anxiety.",tag:'beg',hp:5,ad:[3,10,5],
+   r:[{b:1,t:'"My cousin has anxiety too and you MADE IT WORSE"'}]},
+  {text:"Which cousin? Be specific. Name and suburb.",tag:'bold',hp:10,ad:[8,20,5],
+   r:[{b:1,t:'"Big Steve. Six-four. On his way."'}]},
+  {text:"Oh — Big Steve?? Tell him I love him. Absolute legend.",tag:'wild',hp:-12,ad:[-20,-10,-5],
+   r:[{b:1,t:'"...you KNOW Steve??"'},{b:2,t:'"Everyone knows Steve what the"'}]},
+  {text:"I'm a qualified first aider. Useful to have around.",tag:'smart',hp:2,ad:[-5,0,-8],
+   r:[{b:2,t:'"...Hm. Noted."'},{b:0,t:'"That\'s actually fair tbh"'}]},
+]},
+
+{id:'r1d',min:1,text:'"You from around here? Ya don\'t look like ya from around here." — DAZZA',sp:0,ch:[
+  {text:"Born and raised. My nan lives at number 14.",tag:'smart',hp:-8,ad:[-12,-8,-5],
+   r:[{b:2,t:'"Which nan??"'},{b:0,t:'"Not Shirley??"'},{b:1,t:'"WE LOVE SHIRLEY"'}]},
+  {text:"I'm from Penrith. Before you ask — yes, it shows.",tag:'aussie',hp:-5,ad:[-10,-6,-4],
+   r:[{b:0,t:'"Penrith! Panthers country!"'},{b:2,t:'"Lads... one of us"'}]},
+  {text:"I'm not from around here, you're right. Sorry to intrude.",tag:'beg',hp:3,ad:[5,0,8],
+   r:[{b:1,t:'"Then STAY out"'}]},
+  {text:"I own three rental properties in this suburb actually.",tag:'bold',hp:15,ad:[20,15,18],
+   r:[{b:2,t:'"LANDLORD??"'},{b:0,t:'"GET HIM LADS"'}]},
+]},
+
+{id:'r1e',min:1,text:'"Oi ya dropkick, hand over the phone." — SHAZZA',sp:1,ch:[
+  {text:"It's an Android. You won't even want it.",tag:'smart',hp:-6,ad:[-8,-10,-4],
+   r:[{b:1,t:'"...fair point"'},{b:0,t:'"Shaz stay focused"'}]},
+  {text:"The screen's cracked and it's got 4% battery.",tag:'aussie',hp:-8,ad:[-5,-12,-6],
+   r:[{b:1,t:'"...what carrier"'},{b:2,t:'"Vodafone?"'},{b:1,t:'"It\'s Vodafone isn\'t it"'}]},
+  {text:"Touch my phone and I'll scream like a seagull.",tag:'wild',hp:5,ad:[8,5,12],
+   r:[{b:0,t:'"DO IT THEN"'},{b:1,t:'"I dare ya"'}]},
+  {text:"I'll Venmo you. What's the handle?",tag:'smart',hp:-15,ad:[-20,-22,-14],
+   r:[{b:0,t:'"@BigDazza69"'},{b:1,t:'"@Shaz_no_h"'},{b:2,t:'"@BazzaNotRazza"'}]},
+]},
+
+// ════ ROUND 1-2 — ESCALATION ══════════════════════
+
+{id:'r2a',min:1,text:'"Why are you EVEN here? Go back to wherever ya from." — BAZZA',sp:2,ch:[
+  {text:"I come here every Thursday. I'm basically a local.",tag:'smart',hp:3,ad:[8,5,10],
+   r:[{b:2,t:'"Never seen ya"'},{b:0,t:'"Dazza have you seen him?"'},{b:0,t:'"...no"'}]},
+  {text:"I bring you lot Maccas every Thursday though??",tag:'wild',hp:-18,ad:[-28,-22,-22],
+   r:[{b:0,t:'"...McFlurry guy??"'},{b:1,t:'"OH IT\'S MCFLURRY GUY"'},{b:2,t:'"WE THOUGHT YOU MOVED"'}]},
+  {text:"I'm visiting me nan. She's 94. Weighs 43 kilos.",tag:'beg',hp:-6,ad:[-12,-14,-10],
+   r:[{b:1,t:'"...which nan?"'},{b:2,t:'"Not Shirley from number 6?!"'},{b:0,t:'"WE LOVE SHIRLEY"'}]},
+  {text:"Anyone here want to talk about Jesus? Quick question.",tag:'wild',hp:14,ad:[18,12,22],
+   r:[{b:2,t:'"DID HE JUST—"'},{b:0,t:'"BASH HIM HARDER"'}]},
+]},
+
+{id:'r2b',min:1,text:'SHAZZA pulls out a Zooper Dooper. "Last chance, cuz."',sp:1,ch:[
+  {text:"I'll buy everyone a Zooper Dooper. Every single flavour.",tag:'wild',hp:-22,ad:[-32,-28,-20],
+   r:[{b:1,t:'"...ALL flavours?"'},{b:0,t:'"Even Fairy Floss??"'},{b:1,t:'"DAZZA WE NEED HIM"'}]},
+  {text:"I'll cry. Not a little — big ugly heaving sobs.",tag:'beg',hp:5,ad:[8,5,12],
+   r:[{b:1,t:'"Good. You\'ll match the Zooper Dooper. Red for blood."'}]},
+  {text:"I'm a registered organ donor. Think before you act.",tag:'smart',hp:0,ad:[-5,-8,0],
+   r:[{b:2,t:'"...responsible. I respect that."'},{b:0,t:'"Bazza don\'t"'}]},
+  {text:"Zooper Dooper? Mate that's a CHILD's icy pole.",tag:'bold',hp:12,ad:[10,22,8],
+   r:[{b:1,t:'"I WILL END YOU"'},{b:2,t:'"Shaz calm DOWN"'}]},
+]},
+
+{id:'r2c',min:1,text:'"You got any cash? No? Anything valuable?" — BAZZA',sp:2,ch:[
+  {text:"Six thousand four hundred Woolies Rewards points.",tag:'wild',hp:-14,ad:[-18,-12,-20],
+   r:[{b:2,t:'"...points transfer?"'},{b:1,t:'"BAZ FOCUS"'},{b:2,t:'"That\'s nearly a toaster tho"'}]},
+  {text:"Spent me last $20 on bus fare. Job interview.",tag:'beg',hp:0,ad:[-8,-5,0],
+   r:[{b:0,t:'"What job?"'},{b:2,t:'"If it\'s Kmart we get 10% off"'}]},
+  {text:"I've got a Tim Tam in my bag. Double coat.",tag:'aussie',hp:-20,ad:[-24,-20,-28],
+   r:[{b:2,t:'"...double coat?"'},{b:0,t:'"TIM TAMS SAVE LIVES"'},{b:1,t:'"Lower the weapons lads"'}]},
+  {text:"I'll venmo but only if we become friends first.",tag:'wild',hp:-8,ad:[-10,-8,-6],
+   r:[{b:0,t:'"...what"'},{b:2,t:'"That\'s the weirdest thing anyone\'s ever—"'}]},
+]},
+
+{id:'r2d',min:1,text:'"My dad told me never hit someone with glasses. Lucky for you Bazza\'s got contacts." — DAZZA',sp:0,ch:[
+  {text:"Tell your dad he raised a good man.",tag:'smart',hp:-8,ad:[-15,-8,-5],
+   r:[{b:0,t:'"...I will actually"'}]},
+  {text:"I'm putting my glasses ON right now then.",tag:'bold',hp:-10,ad:[-20,-15,-12],
+   r:[{b:0,t:'"...the system works"'}]},
+  {text:"I wear contacts too. We're the same, me and Bazza.",tag:'wild',hp:-5,ad:[-10,0,-18],
+   r:[{b:2,t:'"Eye to eye. I respect that."'}]},
+  {text:"What prescription is Bazza? I have spares.",tag:'smart',hp:-12,ad:[-8,-5,-25],
+   r:[{b:2,t:'"...minus 2.5 actually"'},{b:0,t:'"BAZZA"'}]},
+]},
+
+{id:'r2e',min:1,text:'"Oi, are you religious? Cause ya should start prayin\'." — SHAZZA',sp:1,ch:[
+  {text:"Yeah. Praying you step on a Lego barefoot tonight.",tag:'bold',hp:18,ad:[14,28,12],
+   r:[{b:1,t:'"DID HE JUST—"'},{b:0,t:'"THAT\'S DARK"'}]},
+  {text:"I'm agnostic but today I'm converting. Rapidly.",tag:'beg',hp:5,ad:[3,5,8],
+   r:[{b:2,t:'"Smart move."'}]},
+  {text:"My uncle's a priest AND a kickboxer. Bit of both.",tag:'wild',hp:-10,ad:[-18,-12,-8],
+   r:[{b:1,t:'"Kickboxing priest??"'},{b:0,t:'"That\'s genuinely terrifying"'}]},
+  {text:"Pray? Mate I manifested getting out of this. Watch.",tag:'smart',hp:-5,ad:[-5,-8,0],
+   r:[{b:2,t:'"Big manifesting energy. Respect."'}]},
+]},
+
+// ════ ROUND 2 — MID GAME ══════════════════════════
+
+{id:'r3a',min:2,text:'BAZZA is eating a sausage roll. "Want a bit?" he says, menacingly.',sp:2,ch:[
+  {text:"Yes please — haven't eaten since yesterday.",tag:'wild',hp:-20,ad:[-25,-15,-30],
+   r:[{b:2,t:'"...fair enough"'},{b:1,t:'"Bazza\'s gone SOFT"'},{b:2,t:'"HE\'S HUNGRY SHAZ"'}]},
+  {text:"Gluten intolerant. Wish I could mate.",tag:'beg',hp:0,ad:[0,-5,-8],
+   r:[{b:2,t:'"That\'s rough. Shapes instead?"'}]},
+  {text:"I'm vegan. But don't tell the boys.",tag:'bold',hp:12,ad:[18,10,22],
+   r:[{b:0,t:'"VEGAN??"'},{b:2,t:'"MY SAUSAGE ROLL IS AN OFFENSE TO HIM"'}]},
+  {text:"I'll trade you — Tim Tam in me bag. Double coat.",tag:'aussie',hp:-18,ad:[-22,-18,-28],
+   r:[{b:2,t:'"...double coat?"'},{b:0,t:'"LOWER THE WEAPONS"'}]},
+]},
+
+{id:'r3b',min:2,text:'"You got anything to say for yourself before we get started?" — DAZZA',sp:0,ch:[
+  {text:"I have a podcast. I'll put you all in it.",tag:'wild',hp:-8,ad:[-12,-18,-10],
+   r:[{b:1,t:'"What\'s your listener count"'},{b:0,t:'"If it\'s under 1000 BASH HIM"'}]},
+  {text:"I just want everyone here to know — I forgive you.",tag:'beg',hp:6,ad:[10,8,14],
+   r:[{b:2,t:'"...that actually made it worse somehow"'}]},
+  {text:"Yeah — your mum says hi. Saw her in Aldi.",tag:'bold',hp:20,ad:[28,15,10],
+   r:[{b:0,t:'"MUM GOES TO ALDI??"'},{b:1,t:'"I go to Aldi"'},{b:0,t:'"BASH HIM ANYWAY"'}]},
+  {text:"Could everyone just calm down? Group hug?",tag:'wild',hp:5,ad:[12,8,16],
+   r:[{b:2,t:'"...what"'},{b:0,t:'"DID HE SAY GROUP HUG"'}]},
+]},
+
+{id:'r3c',min:2,text:'"This is our turf and you\'re TRESPASSING, mate." — SHAZZA',sp:1,ch:[
+  {text:"I live literally three doors down. Have to walk through.",tag:'bold',hp:5,ad:[10,14,5],
+   r:[{b:1,t:'"Take the long way like everyone else"'}]},
+  {text:"I didn't see a sign. Where's the sign?",tag:'bold',hp:8,ad:[12,16,8],
+   r:[{b:0,t:'"THERE DOESN\'T NEED TO BE A SIGN"'}]},
+  {text:"I'll pay a toll. Name your price.",tag:'smart',hp:-15,ad:[-20,-18,-12],
+   r:[{b:1,t:'"...two dollars."'},{b:0,t:'"Shaz that\'s too cheap"'}]},
+  {text:"I didn't know. Sincerely. Won't happen again.",tag:'beg',hp:2,ad:[-5,5,-5],
+   r:[{b:2,t:'"See that it doesn\'t."'}]},
+]},
+
+{id:'r3d',min:2,text:'"You look like a dobber." — BAZZA stares you down.',sp:2,ch:[
+  {text:"I've never dobbed in my LIFE. Ask anyone.",tag:'bold',hp:4,ad:[6,4,10],
+   r:[{b:2,t:'"Dobbers say that"'}]},
+  {text:"I look like a dobber? Mate, you look like a speed camera.",tag:'wild',hp:14,ad:[10,8,22],
+   r:[{b:1,t:'"OHHHH"'},{b:2,t:'"...that\'s actually funny"'}]},
+  {text:"Everyone says that. I've got a trustworthy face.",tag:'beg',hp:3,ad:[5,3,8],
+   r:[{b:0,t:'"Too trustworthy. Suspicious."'}]},
+  {text:"I HAVE dobbed once. Year 6. Still think about it.",tag:'wild',hp:-10,ad:[-8,-12,-6],
+   r:[{b:2,t:'"...what happened"'},{b:1,t:'"Baz don\'t"'},{b:2,t:'"I WANT TO KNOW"'}]},
+]},
+
+{id:'r3e',min:2,text:'"Oi, you think you\'re better than us?" — DAZZA narrows his eyes.',sp:0,ch:[
+  {text:"No. We're all equal. Universal human dignity.",tag:'beg',hp:5,ad:[8,5,10],
+   r:[{b:0,t:'"...that\'s what a dobber would say"'}]},
+  {text:"Genuinely? I make less money than all of you.",tag:'smart',hp:-8,ad:[-12,-8,-6],
+   r:[{b:1,t:'"I\'m literally unemployed"'},{b:2,t:'"I\'m on Centrelink"'},{b:0,t:'"...same"'}]},
+  {text:"Yes. But only at Wordle.",tag:'wild',hp:-6,ad:[-8,-5,-4],
+   r:[{b:2,t:'"I do Wordle"'},{b:0,t:'"BAZZA DOES WORDLE?!"'}]},
+  {text:"I've never beaten my own brother at arm wrestling. Draw your own conclusions.",tag:'wild',hp:-4,ad:[-6,-8,-4],
+   r:[{b:1,t:'"Respect for the honesty"'}]},
+]},
+
+// ════ ROUND 2-3 — ESCALATION ══════════════════════
+
+{id:'r4a',min:2,text:'"Oi lads — should we actually bash him?" — DAZZA turns to the crew.',sp:0,ch:[
+  {text:"I'm on my period.",tag:'wild',hp:-10,ad:[-15,-10,25],
+   r:[{b:0,t:'"Dazza...what do we do with that"'},{b:1,t:'"I dunno man"'},{b:2,t:'"DOESN\'T MATTER BASH HIM"'}]},
+  {text:"Ask me any NRL trivia. I get it wrong — fair game.",tag:'bold',hp:-8,ad:[-18,-14,-20],
+   r:[{b:0,t:'"...who won the 2012 grand final?"'},{b:2,t:'"He\'s dead if he gets this wrong"'}]},
+  {text:"Me mate Lachlan from school is literally right there.",tag:'distract',hp:-6,ad:[-12,-5,8],
+   r:[{b:0,t:'"LACHLAN?? From St Brendan\'s??"'},{b:2,t:'"Little Lachy! Still doing footy??"'}]},
+  {text:"I'll cry. Not a little. Big ugly heaving sobs.",tag:'beg',hp:12,ad:[8,16,10],
+   r:[{b:1,t:'"Do it. Makes it funnier."'}]},
+]},
+
+{id:'r4b',min:2,text:'"My mum said I\'d amount to nothing. Tonight I prove her wrong." — BAZZA',sp:2,ch:[
+  {text:"I believe in you Bazza. Not this. But in general.",tag:'wild',hp:-22,ad:[-38,-16,-42],
+   r:[{b:2,t:'"...no one\'s ever said that to me"'},{b:0,t:'"BAZZA\'S CRYING LADS"'},{b:1,t:'"BAZZA"'}]},
+  {text:"Bashing me isn't an achievement. Get a trade cert.",tag:'smart',hp:5,ad:[12,5,18],
+   r:[{b:2,t:'"I\'M DOING CERT III IN AUTOMOTIVE"'},{b:0,t:'"OHHHH BAZZA"'}]},
+  {text:"Your mum sounds like she needs a hug. So do you.",tag:'beg',hp:-15,ad:[-28,-10,-32],
+   r:[{b:2,t:'"...bro"'},{b:0,t:'"Don\'t."'},{b:2,t:'"...bro."'}]},
+  {text:"That's beautiful, Bazza. Genuinely. Channel it into the Cert III.",tag:'wild',hp:-18,ad:[-30,-12,-35],
+   r:[{b:2,t:'"...you think I can do it?"'},{b:0,t:'"BAZZA STOP"'}]},
+]},
+
+{id:'r4c',min:2,text:'"You annoying me just by existing." — SHAZZA squints at you.',sp:1,ch:[
+  {text:"My therapist says I have that effect on people.",tag:'smart',hp:0,ad:[5,-5,0],
+   r:[{b:1,t:'"...relatable honestly"'},{b:2,t:'"Same"'}]},
+  {text:"I find you equally annoying but I'm keeping it professional.",tag:'bold',hp:18,ad:[22,28,12],
+   r:[{b:0,t:'"...WHAT DID HE SAY"'},{b:1,t:'"GET HIM"'}]},
+  {text:"I have a YouTube channel. 47 subscribers. You could be in it.",tag:'wild',hp:-8,ad:[-12,-18,-10],
+   r:[{b:1,t:'"...47??"'},{b:0,t:'"I want to be in a YouTube video"'},{b:2,t:'"What\'s the channel name"'}]},
+  {text:"Same, honestly. I annoy myself too. We have more in common than you think.",tag:'wild',hp:-6,ad:[-8,-6,-4],
+   r:[{b:1,t:'"...I hate that I respect that"'}]},
+]},
+
+{id:'r4d',min:2,text:'"Last chance, yobbo. Say something that\'ll save ya." — DAZZA',sp:0,ch:[
+  {text:"I know where the vending machine in Woolies is jammed.",tag:'aussie',hp:-35,ad:[-45,-40,-50],
+   r:[{b:0,t:'"...the Mars Bar one??"'},{b:2,t:'"It\'s been broken for WEEKS"'},{b:1,t:'"LEAD THE WAY MATE"'}]},
+  {text:"I have a contagious rash. Doctor said avoid physical contact.",tag:'wild',hp:-20,ad:[-30,-28,-25],
+   r:[{b:1,t:'"WHAT KIND"'},{b:0,t:'"IS IT AIRBORNE"'},{b:2,t:'"I AM NOT CATCHING ANYTHING"'}]},
+  {text:"I love every single one of you.",tag:'wild',hp:-32,ad:[-42,-38,-46],
+   r:[{b:0,t:'"...what"'},{b:1,t:'"Dazza he said he loves us"'},{b:2,t:'"Nobody\'s said that since year 4"'}]},
+  {text:"I can burp the alphabet up to the letter G.",tag:'wild',hp:10,ad:[16,12,18],
+   r:[{b:2,t:'"Do it."'},{b:0,t:'"This ain\'t saving ya mate"'}]},
+]},
+
+// ════ ROUND 3 — DEEP GAME ════════════════════════
+
+{id:'r5a',min:3,text:'"Do a sick roast of one of us and we might let ya go." — DAZZA',sp:0,ch:[
+  {text:"Shazza — even your haircut looks like it gave up.",tag:'wild',hp:-14,ad:[-18,32,-12],
+   r:[{b:0,t:'"OHHHHHH"'},{b:2,t:'"BROOOOO"'},{b:1,t:'"I WILL KILL HIM MYSELF"'}]},
+  {text:"Dazza — you're giving Coles-brand Red Bull energy mate.",tag:'wild',hp:-24,ad:[42,-22,-16],
+   r:[{b:0,t:'"I WILL ACTUALLY—"'},{b:1,t:'"LMAO DAZZA THAT\'S YOU"'},{b:2,t:'"Coles brand Red Bull 💀"'}]},
+  {text:"Bazza — built like a Kmart self-serve. Big, loud, always broken.",tag:'wild',hp:-10,ad:[-14,-10,36],
+   r:[{b:2,t:'"THAT\'S ACTUALLY FAIR"'},{b:0,t:'"He\'s not WRONG though"'}]},
+  {text:"I can't roast ya lads. You've had a hard enough life.",tag:'beg',hp:8,ad:[10,12,8],
+   r:[{b:0,t:'"...that\'s more insulting honestly"'}]},
+]},
+
+{id:'r5b',min:3,text:'"Where d\'ya think you\'re going exactly?" — SHAZZA blocks your path.',sp:1,ch:[
+  {text:"Anywhere that isn't here, no offence.",tag:'bold',hp:10,ad:[8,18,6],
+   r:[{b:1,t:'"Offence taken"'}]},
+  {text:"Home. Me mum's doing a roast.",tag:'aussie',hp:-6,ad:[-8,-10,-6],
+   r:[{b:2,t:'"What kind of roast"'},{b:0,t:'"Baz don\'t"'},{b:2,t:'"Is it lamb??"'}]},
+  {text:"To apologise to your cousin. I feel genuinely terrible.",tag:'beg',hp:-8,ad:[-10,-14,-6],
+   r:[{b:1,t:'"...Steve doesn\'t hold grudges honestly"'}]},
+  {text:"Woolies. They've got a half-price Shapes deal today.",tag:'aussie',hp:-18,ad:[-22,-18,-20],
+   r:[{b:0,t:'"WHICH FLAVOUR"'},{b:2,t:'"PIZZA FLAVOUR??"'},{b:1,t:'"GO GO GO"'}]},
+]},
+
+{id:'r5c',min:3,text:'BAZZA: "I\'ve never lost a fight in me life. Not once."',sp:2,ch:[
+  {text:"My therapist says I catastrophise. You could be the exception.",tag:'smart',hp:4,ad:[6,4,10],
+   r:[{b:2,t:'"...I like that confidence"'}]},
+  {text:"Neither have I. Cause I've never been in one.",tag:'wild',hp:-8,ad:[-12,-6,-8],
+   r:[{b:2,t:'"Hm. Clean record. Respect."'}]},
+  {text:"There's a first time for everything Bazza.",tag:'bold',hp:20,ad:[12,10,28],
+   r:[{b:2,t:'"...DID HE JUST"'},{b:0,t:'"BASH HIM HARDER THAN PLANNED"'}]},
+  {text:"That's amazing. Want to keep it that way? Let me go.",tag:'smart',hp:-10,ad:[-14,-8,-16],
+   r:[{b:2,t:'"...he has a point"'},{b:1,t:'"Bazza stop THINKING"'}]},
+]},
+
+{id:'r5d',min:3,text:'"You reckon you\'re funny mate? Think this is a joke?" — DAZZA',sp:0,ch:[
+  {text:"Bit funny yeah. Not to brag.",tag:'bold',hp:14,ad:[20,10,8],
+   r:[{b:0,t:'"GET HIM"'}]},
+  {text:"No I'm absolutely terrified. Look at my hands.",tag:'beg',hp:2,ad:[4,2,6],
+   r:[{b:2,t:'"...yeah those are shaking alright"'}]},
+  {text:"My Year 10 drama teacher said I had real potential.",tag:'wild',hp:-6,ad:[-8,-6,-4],
+   r:[{b:1,t:'"What school"'},{b:2,t:'"St Brendan\'s?"'},{b:0,t:'"IT\'S ALWAYS ST BRENDAN\'S"'}]},
+  {text:"I'm not funny. I'm desperate. There's a difference.",tag:'smart',hp:-5,ad:[-6,-8,-4],
+   r:[{b:2,t:'"...that was pretty funny tho"'}]},
+]},
+
+{id:'r5e',min:3,text:'"One of us is gonna sit on ya head." — SHAZZA gestures at Bazza.',sp:1,ch:[
+  {text:"Which one? Cause I need a moment to mentally prepare.",tag:'wild',hp:8,ad:[10,14,16],
+   r:[{b:0,t:'"...respect for asking honestly"'}]},
+  {text:"I'm allergic to polyester. Those pants would hospitalise me.",tag:'wild',hp:-8,ad:[-10,-6,-8],
+   r:[{b:1,t:'"...I\'m not responsible for allergic reactions"'}]},
+  {text:"That's assault. Just FYI. Legally speaking.",tag:'bold',hp:8,ad:[10,12,8],
+   r:[{b:2,t:'"We know"'}]},
+  {text:"Bazza mate are you actually okay with this?",tag:'smart',hp:-4,ad:[-4,-2,-10],
+   r:[{b:2,t:'"...no one\'s ever asked me that before"'}]},
+]},
+
+// ════ ROUND 3-4 — ADVANCED ════════════════════════
+
+{id:'r6a',min:3,text:'"Tell us something useful and we\'ll let ya walk." — DAZZA',sp:0,ch:[
+  {text:"Woolies self-checkout on Lane 4 has a glitch. Doesn't weigh produce.",tag:'aussie',hp:-35,ad:[-45,-40,-48],
+   r:[{b:0,t:'"...Lane 4 lads"'},{b:1,t:'"AVOCADOS"'},{b:2,t:'"WE\'VE BEEN PAYING FOR AVOCADOS"'}]},
+  {text:"Maccas has a secret menu item. Ask for a McGangBang.",tag:'aussie',hp:-20,ad:[-25,-22,-18],
+   r:[{b:0,t:'"...how have we not known this"'},{b:2,t:'"We\'re going after this"'}]},
+  {text:"Centrelink reopened the office on Thursdays. Walk-ins accepted.",tag:'aussie',hp:-15,ad:[-18,-16,-14],
+   r:[{b:1,t:'"Baz did you know that"'},{b:2,t:'"I\'ve been calling FOR WEEKS"'}]},
+  {text:"I don't know anything useful. I'm a communications graduate.",tag:'bold',hp:10,ad:[14,10,16],
+   r:[{b:2,t:'"That\'s the most useless thing I\'ve ever heard"'},{b:0,t:'"GET HIM"'}]},
+]},
+
+{id:'r6b',min:3,text:'ALL THREE surround you. "Say goodbye, ya muppet."',sp:-1,ch:[
+  {text:"Goodbye. And thank you for this learning experience.",tag:'beg',hp:6,ad:[10,8,12],
+   r:[{b:2,t:'"...learning experience??"'},{b:0,t:'"BASH HIM THEN THINK ABOUT IT"'}]},
+  {text:"Wait — I've got ten bucks cash. We can all get a Slurpee.",tag:'aussie',hp:-28,ad:[-32,-30,-28],
+   r:[{b:0,t:'"...what flavour"'},{b:1,t:'"Coke Slurpee is the only correct answer"'},{b:2,t:'"BLUE RASPBERRY OR NOTHING"'}]},
+  {text:"Did any of you lads watch the game last night?",tag:'distract',hp:-18,ad:[-22,-18,-24],
+   r:[{b:0,t:'"...which game"'},{b:2,t:'"State of Origin??"'},{b:1,t:'"WHO WON"'}]},
+  {text:"I love every single one of you. Every. Single. One.",tag:'wild',hp:-30,ad:[-40,-36,-44],
+   r:[{b:0,t:'"...what"'},{b:1,t:'"Dazza he said he loves us"'},{b:2,t:'"Nobody\'s said that since year 4"'}]},
+]},
+
+{id:'r6c',min:3,text:'DAZZA: "I\'ve bashed blokes bigger than you for less."',sp:0,ch:[
+  {text:"That's genuinely impressive. Do you do it full time?",tag:'bold',hp:14,ad:[22,10,8],
+   r:[{b:0,t:'"...sort of yeah"'},{b:2,t:'"It\'s basically a hobby"'}]},
+  {text:"I believe you completely. That's why I'm not running.",tag:'smart',hp:-6,ad:[-8,-5,-4],
+   r:[{b:0,t:'"...why aren\'t you running"'}]},
+  {text:"Were they okay? The blokes you bashed?",tag:'beg',hp:0,ad:[5,-5,0],
+   r:[{b:0,t:'"...mostly yeah"'},{b:2,t:'"Dazza you\'re actually decent deep down"'}]},
+  {text:"Classic Dazza, love the energy, respect the track record.",tag:'wild',hp:-8,ad:[-14,-6,-6],
+   r:[{b:0,t:'"...cheers"'},{b:1,t:'"Did he just compliment Dazza"'}]},
+]},
+
+{id:'r6d',min:3,text:'BAZZA: "Give me one good reason I shouldn\'t flatten ya."',sp:2,ch:[
+  {text:"I'll buy you a sausage roll from Woolies. The big one.",tag:'aussie',hp:-20,ad:[-24,-16,-28],
+   r:[{b:2,t:'"...the $4 one or the $2 one"'},{b:0,t:'"BAZ IT DOESN\'T MATTER"'}]},
+  {text:"Cause you've got a good heart under all that. I can tell.",tag:'beg',hp:-14,ad:[-20,-8,-22],
+   r:[{b:2,t:'"...my mum used to say that"'},{b:0,t:'"BAZZA DO NOT"'}]},
+  {text:"I'll scream. Loud. For a long time.",tag:'bold',hp:8,ad:[10,6,14],
+   r:[{b:2,t:'"Do it then"'},{b:1,t:'"Baz don\'t encourage him"'}]},
+  {text:"No good reason. Genuinely. I've got nothing.",tag:'beg',hp:10,ad:[14,8,16],
+   r:[{b:2,t:'"...the honesty is disarming"'}]},
+]},
+
+// ════ ROUND 4+ — LATE GAME ════════════════════════
+
+{id:'r7a',min:4,text:'"Alright, I\'m done playing. Time to get nasty." — SHAZZA cracks neck.',sp:1,ch:[
+  {text:"Your neck will thank you for NOT doing that.",tag:'smart',hp:-4,ad:[-6,-4,-4],
+   r:[{b:1,t:'"...it does pop a lot"'}]},
+  {text:"WAIT — is that the Woolies security guard coming?!",tag:'distract',hp:-10,ad:[-14,-10,-8],
+   r:[{b:0,t:'"WHERE"'},{b:1,t:'"...there\'s no one"'},{b:0,t:'"He got us again"'}]},
+  {text:"Shazza, your shoes are untied.",tag:'distract',hp:-8,ad:[-10,-8,-6],
+   r:[{b:1,t:'"..." *looks down*'},{b:2,t:'"Shaz"'},{b:1,t:'"They\'re... fine"'}]},
+  {text:"I admire the commitment. I really do.",tag:'beg',hp:12,ad:[10,18,8],
+   r:[{b:1,t:'"Admire this"'},{b:0,t:'"SHAZZA"'}]},
+]},
+
+{id:'r7b',min:4,text:'DAZZA: "Lads, he\'s been stalling. Enough chat."',sp:0,ch:[
+  {text:"Stalling?? I've been genuinely engaging!",tag:'bold',hp:10,ad:[14,8,12],
+   r:[{b:2,t:'"...he kind of has been"'},{b:0,t:'"DOESN\'T MATTER"'}]},
+  {text:"Fine. Hit me. But look me in the eyes first.",tag:'bold',hp:15,ad:[20,12,18],
+   r:[{b:0,t:'"...that\'s unsettling"'},{b:2,t:'"Why won\'t I look in the eyes??"'}]},
+  {text:"One more minute. I just need to text someone.",tag:'wild',hp:8,ad:[12,8,14],
+   r:[{b:1,t:'"Texting WHAT??"'},{b:0,t:'"TAKE THE PHONE"'}]},
+  {text:"Okay but first — does anyone need anything from Woolies?",tag:'wild',hp:-24,ad:[-28,-24,-22],
+   r:[{b:2,t:'"...BBQ Shapes"'},{b:1,t:'"Zooper Dooper"'},{b:0,t:'"Red Frog lollies. The big bag."'}]},
+]},
+
+{id:'r7c',min:4,text:'BAZZA pulls out a Zooper Dooper for power. "This one\'s for the lads."',sp:2,ch:[
+  {text:"Green one? Lime is peak. You've got good taste Baz.",tag:'aussie',hp:-14,ad:[-18,-10,-20],
+   r:[{b:2,t:'"...it IS lime"'},{b:0,t:'"Bazza has GOOD TASTE"'}]},
+  {text:"Double grape flavour? Bold. Divisive. Respect.",tag:'aussie',hp:-12,ad:[-16,-8,-18],
+   r:[{b:2,t:'"It\'s the BEST one"'},{b:1,t:'"Baz that\'s a child\'s opinion"'}]},
+  {text:"Lemon?! Bazza you disgust me.",tag:'bold',hp:16,ad:[12,10,24],
+   r:[{b:2,t:'"LEMON IS PERFECTLY VALID"'},{b:0,t:'"BASH BOTH OF THEM"'}]},
+  {text:"Fairy Floss. Classic choice Bazza. Good man.",tag:'wild',hp:-20,ad:[-25,-16,-26],
+   r:[{b:2,t:'"How did you KNOW"'},{b:0,t:'"He\'s psychic lads"'}]},
+]},
+
+{id:'r7d',min:4,text:'"You\'re gonna be a cautionary tale around here." — SHAZZA',sp:1,ch:[
+  {text:"Finally. I've never been a cautionary tale before. Bucket list.",tag:'wild',hp:8,ad:[12,14,8],
+   r:[{b:1,t:'"...he\'s INSANE"'}]},
+  {text:"Good. I'll inspire others not to walk behind Woolies.",tag:'smart',hp:-6,ad:[-8,-6,-4],
+   r:[{b:0,t:'"...that\'s actually helpful for the community"'}]},
+  {text:"What's the cautionary part? I'll work on it.",tag:'wild',hp:-4,ad:[-6,-5,-4],
+   r:[{b:2,t:'"...that he got bashed?"'},{b:1,t:'"RIGHT THANK YOU BAZZA"'}]},
+  {text:"I've been a cautionary tale my whole life. Welcome to it.",tag:'beg',hp:3,ad:[5,4,6],
+   r:[{b:2,t:'"...me too actually"'}]},
+]},
+
+// ════ BONUS SITUATIONS — VARIED ═══════════════════
+
+{id:'rx1',min:1,text:'"Oi ya knobhead, what school do you go to?" — SHAZZA',sp:1,ch:[
+  {text:"St Brendan's. Year 11.",tag:'aussie',hp:-15,ad:[-18,-20,-14],
+   r:[{b:0,t:'"NO WAY"'},{b:2,t:'"DO YOU KNOW LACHLAN??"'},{b:1,t:'"IS MR HENDERSON STILL THERE??"'}]},
+  {text:"I'm 27. I'm not in school.",tag:'bold',hp:4,ad:[6,8,4],
+   r:[{b:1,t:'"You look young for 27"'},{b:0,t:'"Too young to be here alone mate"'}]},
+  {text:"None of your business, ya drongo.",tag:'bold',hp:16,ad:[20,24,14],
+   r:[{b:1,t:'"DID HE JUST CALL ME A DRONGO"'},{b:2,t:'"Respect for the vocabulary though"'}]},
+  {text:"I was homeschooled. It was just me and mum.",tag:'beg',hp:2,ad:[4,0,6],
+   r:[{b:2,t:'"That sounds lonely mate"'},{b:0,t:'"Bazza don\'t"'}]},
+]},
+
+{id:'rx2',min:1,text:'DAZZA: "You got a girlfriend or what?" out of nowhere.',sp:0,ch:[
+  {text:"Why? You offering?",tag:'bold',hp:14,ad:[22,10,8],
+   r:[{b:0,t:'"...DID HE JUST"'},{b:1,t:'"BASH HIM WITH EXTRA VIOLENCE"'}]},
+  {text:"Not currently. My therapist says I'm not ready.",tag:'wild',hp:-6,ad:[-8,-6,-4],
+   r:[{b:2,t:'"Same actually"'},{b:0,t:'"Bazza"'}]},
+  {text:"None of your business ya sticky beak.",tag:'bold',hp:10,ad:[14,8,12],
+   r:[{b:0,t:'"STICKY BEAK??"'},{b:2,t:'"Haven\'t heard that in years"'}]},
+  {text:"Yeah. She's picking me up in ten minutes.",tag:'smart',hp:-4,ad:[-6,-4,-4],
+   r:[{b:1,t:'"...he might not be lying"'},{b:0,t:'"Let\'s be quick then"'}]},
+]},
+
+{id:'rx3',min:2,text:'"What\'s your problem mate? You think you\'re hard?" — BAZZA',sp:2,ch:[
+  {text:"I'm the opposite of hard. I'm basically a marshmallow.",tag:'beg',hp:3,ad:[5,3,8],
+   r:[{b:2,t:'"...soft target. Easy."'}]},
+  {text:"I've seen your arms Bazza. No mate, I don't.",tag:'smart',hp:-8,ad:[-6,-5,-12],
+   r:[{b:2,t:'"...thank you. I\'ve been doing the gym."'}]},
+  {text:"I AM hard. I do HIIT four times a week.",tag:'bold',hp:14,ad:[18,12,20],
+   r:[{b:2,t:'"HIIT?? BASH HIM HARDER"'}]},
+  {text:"My problem is I walked the wrong way home.",tag:'beg',hp:2,ad:[4,2,5],
+   r:[{b:0,t:'"Wrong day to do that mate"'}]},
+]},
+
+{id:'rx4',min:2,text:'"You look like a dobber, smell like a dobber, ARE a dobber." — DAZZA',sp:0,ch:[
+  {text:"Remarkable deductions for a man in a car park at this hour.",tag:'bold',hp:16,ad:[24,12,10],
+   r:[{b:0,t:'"...what did he say"'},{b:1,t:'"I think he just roasted you"'}]},
+  {text:"I've only dobbed once. Year 6. Mikey took my lunch.",tag:'wild',hp:-8,ad:[-10,-12,-6],
+   r:[{b:2,t:'"...what happened to Mikey"'},{b:0,t:'"Baz focus"'},{b:2,t:'"I WANT TO KNOW"'}]},
+  {text:"I have never dobbed and I will not start tonight.",tag:'bold',hp:5,ad:[8,5,10],
+   r:[{b:0,t:'"We\'ll see about that"'}]},
+  {text:"Fair description honestly. I accept that.",tag:'beg',hp:3,ad:[5,3,8],
+   r:[{b:2,t:'"...at least he\'s honest"'}]},
+]},
+
+{id:'rx5',min:2,text:'"You voted Labor didn\'t ya?" — SHAZZA squints.',sp:1,ch:[
+  {text:"I don't discuss politics with people who are about to bash me.",tag:'smart',hp:-6,ad:[-8,-8,-5],
+   r:[{b:1,t:'"...fair call"'}]},
+  {text:"I voted informal. I drew a duck.",tag:'wild',hp:-10,ad:[-12,-14,-10],
+   r:[{b:0,t:'"A DUCK??"'},{b:2,t:'"Was it a good duck"'}]},
+  {text:"I plead the fifth.",tag:'bold',hp:4,ad:[6,8,4],
+   r:[{b:1,t:'"This is Australia mate there\'s no fifth"'}]},
+  {text:"Yes. And I'd do it again.",tag:'bold',hp:14,ad:[18,22,12],
+   r:[{b:0,t:'"GET HIM"'}]},
+]},
+
+{id:'rx6',min:1,text:'"You ever been bashed before?" — BAZZA, genuine curiosity.',sp:2,ch:[
+  {text:"First time! I'm quite nervous.",tag:'beg',hp:4,ad:[6,4,10],
+   r:[{b:2,t:'"Could tell"'}]},
+  {text:"Once in Year 8. I cried for three days.",tag:'beg',hp:-5,ad:[-6,-4,-8],
+   r:[{b:2,t:'"Year 8 is a tough year"'},{b:0,t:'"We\'ve all been there mate"'}]},
+  {text:"Nah. And I'd like to keep that record intact.",tag:'smart',hp:-8,ad:[-10,-6,-10],
+   r:[{b:2,t:'"Respectable goal"'}]},
+  {text:"Define bashed.",tag:'wild',hp:-4,ad:[-5,-4,-6],
+   r:[{b:0,t:'"Good point. Multiple definitions."'}]},
+]},
+
+{id:'rx7',min:2,text:'"What do you do for work?" — DAZZA, apparently networking.',sp:0,ch:[
+  {text:"Communications graduate. Currently between roles.",tag:'beg',hp:5,ad:[8,5,10],
+   r:[{b:0,t:'"So unemployed"'},{b:2,t:'"At least he\'s honest"'}]},
+  {text:"I deliver Uber Eats. I might be delivering to you.",tag:'smart',hp:-12,ad:[-16,-14,-12],
+   r:[{b:1,t:'"He MIGHT be delivering to us"'},{b:2,t:'"5 stars if you survive"'}]},
+  {text:"Tradie apprentice. Mate of mine runs the crew.",tag:'aussie',hp:-10,ad:[-14,-10,-8],
+   r:[{b:0,t:'"What trade"'},{b:2,t:'"Plumbing? Electrician?"'}]},
+  {text:"I work for the council. Road maintenance division.",tag:'bold',hp:14,ad:[20,14,16],
+   r:[{b:0,t:'"THE COUNCIL??"'},{b:2,t:'"Those guys gave me a fine"'},{b:0,t:'"GET HIM"'}]},
+]},
+
+{id:'rx8',min:2,text:'"You better not cry. That\'d be embarrassing for everyone." — SHAZZA',sp:1,ch:[
+  {text:"Already crying on the inside. Can't stop the outside one.",tag:'wild',hp:8,ad:[10,12,8],
+   r:[{b:1,t:'"...actually makes it better"'}]},
+  {text:"I once cried at a McDonald's ad. This is nothing.",tag:'wild',hp:-6,ad:[-8,-6,-4],
+   r:[{b:2,t:'"Which one"'},{b:1,t:'"Baz"'},{b:2,t:'"The Christmas one with the grandad??"'}]},
+  {text:"I'll keep it together for your sake Shazza. Cheers.",tag:'beg',hp:4,ad:[5,6,4],
+   r:[{b:1,t:'"...appreciate that actually"'}]},
+  {text:"I'll cry if I want. This is a democracy.",tag:'bold',hp:10,ad:[12,16,8],
+   r:[{b:0,t:'"IT IS NOT"'}]},
+]},
+
+{id:'rx9',min:3,text:'"You got ten seconds to say something or it\'s on." — DAZZA',sp:0,ch:[
+  {text:"I know you're all actually good people deep down.",tag:'beg',hp:-8,ad:[-10,-8,-12],
+   r:[{b:0,t:'"Deep down. Very deep down."'},{b:2,t:'"Deeper than you\'d think"'}]},
+  {text:"One — two — three — WOOLIES HALF PRICE SPECIALS TODAY",tag:'distract',hp:-20,ad:[-25,-22,-20],
+   r:[{b:1,t:'"WHAT SPECIALS"'},{b:2,t:'"WHAT AISLE"'},{b:0,t:'"LADS FOCUS"'}]},
+  {text:"Ten, nine, eight... I can count down too.",tag:'bold',hp:16,ad:[22,14,18],
+   r:[{b:0,t:'"...this bloke"'}]},
+  {text:"I'm from the internet. I've survived worse comment sections.",tag:'wild',hp:-6,ad:[-8,-6,-6],
+   r:[{b:2,t:'"...he might be serious"'}]},
+]},
+
+{id:'rx10',min:3,text:'BAZZA: "None of my mates would even miss me if I didn\'t come home."',sp:2,ch:[
+  {text:"Bazza, mate — are you okay? That's a concerning thing to say.",tag:'beg',hp:-20,ad:[-15,-8,-30],
+   r:[{b:2,t:'"...I\'m fine. Mostly fine."'},{b:0,t:'"BAZZA"'},{b:1,t:'"WE\'D MISS YOU"'}]},
+  {text:"I'd miss you. And I've known you for four minutes.",tag:'wild',hp:-25,ad:[-20,-10,-35],
+   r:[{b:2,t:'"...bro"'},{b:0,t:'"He\'s getting to you"'},{b:2,t:'"...bro"'}]},
+  {text:"That's the saddest thing I've heard today. And I'm getting bashed.",tag:'wild',hp:-12,ad:[-16,-8,-20],
+   r:[{b:2,t:'"...fair point"'}]},
+  {text:"Then tonight's about more than me. You need a win, Baz.",tag:'smart',hp:-15,ad:[-18,-10,-24],
+   r:[{b:2,t:'"...I kinda do"'},{b:0,t:'"Don\'t listen to him Bazza"'}]},
+]},
+
+{id:'rx11',min:1,text:'"You got a problem with how I look mate?" — BAZZA',sp:2,ch:[
+  {text:"None whatsoever. Genuinely envious of the 'stache.",tag:'smart',hp:-10,ad:[-8,-6,-16],
+   r:[{b:2,t:'"...took months. Thank you."'}]},
+  {text:"Slightly intimidated, absolutely no problem.",tag:'beg',hp:2,ad:[4,2,6],
+   r:[{b:2,t:'"Correct response."'}]},
+  {text:"The wife beater is a bold choice and it works.",tag:'wild',hp:-8,ad:[-6,-4,-14],
+   r:[{b:2,t:'"I know."'}]},
+  {text:"You look like a man who's made interesting life choices.",tag:'bold',hp:12,ad:[10,8,18],
+   r:[{b:2,t:'"...interesting life choices 💀"'},{b:0,t:'"GET HIM"'}]},
+]},
+
+{id:'rx12',min:2,text:'"You think we won\'t go through with this?" — ALL THREE step closer.',sp:-1,ch:[
+  {text:"Honestly? My gut says you won't. I believe in the good in people.",tag:'beg',hp:8,ad:[10,10,12],
+   r:[{b:0,t:'"...bash him harder for the optimism"'}]},
+  {text:"I think Bazza won't. Dazza's on the fence. Shazza — yeah, maybe.",tag:'smart',hp:-6,ad:[8,-4,-10],
+   r:[{b:1,t:'"WHAT DO YOU MEAN MAYBE"'},{b:2,t:'"He read us perfectly"'}]},
+  {text:"I think Bazza is reconsidering. Look at his face.",tag:'smart',hp:-8,ad:[6,4,-15],
+   r:[{b:2,t:'"...I\'m not NOT reconsidering"'},{b:0,t:'"BAZZA"'}]},
+  {text:"I think you will. Which is why I've been talking so fast.",tag:'wild',hp:-4,ad:[-6,-5,-6],
+   r:[{b:1,t:'"Fair strategy honestly"'}]},
+]},
+
+{id:'rx13',min:1,text:'"Last week some bloke cried out here. Was embarrassing for him." — DAZZA',sp:0,ch:[
+  {text:"Was he okay? Did anyone check on him?",tag:'beg',hp:-6,ad:[-8,-6,-10],
+   r:[{b:2,t:'"...we felt bad actually"'},{b:0,t:'"Bit bad yeah"'}]},
+  {text:"Crying is actually healthy. Cortisol release.",tag:'smart',hp:4,ad:[6,4,8],
+   r:[{b:0,t:'"...cortisol?"'},{b:2,t:'"I\'ve heard of cortisol"'}]},
+  {text:"That won't be me. I save my crying for Bluey.",tag:'aussie',hp:-10,ad:[-12,-14,-8],
+   r:[{b:0,t:'"THE CAMPING EPISODE??"'},{b:2,t:'"Mate the CAMPING EPISODE"'}]},
+  {text:"That bloke had dignity. I have lower standards for myself.",tag:'wild',hp:-4,ad:[-5,-5,-4],
+   r:[{b:1,t:'"...he\'s already accepted it"'}]},
+]},
+
+{id:'rx14',min:2,text:'"Oi, you got any drugs on ya?" — SHAZZA, direct as ever.',sp:1,ch:[
+  {text:"Just Panadol. I've got a headache now, actually.",tag:'wild',hp:-8,ad:[-10,-12,-8],
+   r:[{b:1,t:'"...I\'ll take two"'},{b:2,t:'"Shaz"'}]},
+  {text:"Absolutely not. I'm on prescription medication though.",tag:'beg',hp:3,ad:[4,3,6],
+   r:[{b:1,t:'"What kind"'},{b:0,t:'"Shaz leave it"'}]},
+  {text:"Nothing you'd want. Trust me.",tag:'bold',hp:5,ad:[7,8,6],
+   r:[{b:1,t:'"...now I want them more"'}]},
+  {text:"I have Vitamin D supplements. They're important.",tag:'wild',hp:-6,ad:[-8,-8,-6],
+   r:[{b:2,t:'"I\'m actually deficient"'},{b:0,t:'"BAZZA"'}]},
+]},
+
+{id:'rx15',min:3,text:'"You got three seconds. Use \'em well." — BAZZA, dead serious.',sp:2,ch:[
+  {text:"BBQ Shapes. Half price. Woolies. Aisle 7.",tag:'aussie',hp:-28,ad:[-35,-30,-32],
+   r:[{b:2,t:'"...what aisle did he say"'},{b:0,t:'"AISLE 7"'},{b:1,t:'"GO GO GO"'}]},
+  {text:"I genuinely have nothing. I'm sorry.",tag:'beg',hp:12,ad:[16,12,18],
+   r:[{b:2,t:'"...respect for the honesty at least"'}]},
+  {text:"THREE. TWO. WAIT — does anyone here do Wordle?",tag:'distract',hp:-12,ad:[-14,-10,-16],
+   r:[{b:2,t:'"...I do Wordle"'},{b:0,t:'"BAZZA"'}]},
+  {text:"I refuse to be rushed. Take your time, Bazza.",tag:'bold',hp:18,ad:[14,12,24],
+   r:[{b:2,t:'"...I respect the calm"'},{b:1,t:'"That\'s infuriating"'}]},
+]},
+
+{id:'rx16',min:2,text:'"You scared?" — DAZZA, grinning.',sp:0,ch:[
+  {text:"Petrified. I haven't blinked in thirty seconds.",tag:'beg',hp:4,ad:[6,4,8],
+   r:[{b:0,t:'"Good."'}]},
+  {text:"Nah. Disappointed, mostly.",tag:'bold',hp:14,ad:[22,12,14],
+   r:[{b:0,t:'"...DISAPPOINTED??"'}]},
+  {text:"My hands are shaking but my spirit is calm.",tag:'wild',hp:-5,ad:[-6,-5,-6],
+   r:[{b:2,t:'"...zen"'}]},
+  {text:"Of Shazza? Bit. You and Baz? Absolutely yeah.",tag:'wild',hp:-4,ad:[5,-8,-4],
+   r:[{b:1,t:'"WHY NOT DAZZA??"'},{b:0,t:'"...good"'}]},
+]},
+
+{id:'rx17',min:1,text:'SHAZZA: "Your shoes are ugly mate."',sp:1,ch:[
+  {text:"Yeah I know. Kmart. Seven bucks.",tag:'aussie',hp:-8,ad:[-10,-10,-8],
+   r:[{b:1,t:'"...budget king"'},{b:2,t:'"I respect the frugality"'}]},
+  {text:"Your shoes are alright. Where'd you get them?",tag:'smart',hp:-12,ad:[-15,-18,-10],
+   r:[{b:1,t:'"...BigW actually"'},{b:0,t:'"SHAZZA"'}]},
+  {text:"Don't bully my shoes Shazza. They're doing their best.",tag:'beg',hp:5,ad:[6,8,5],
+   r:[{b:1,t:'"...they\'re really not"'}]},
+  {text:"I know. Mum got them. I didn't want to hurt her feelings.",tag:'beg',hp:-10,ad:[-12,-14,-10],
+   r:[{b:2,t:'"...that\'s sweet actually"'},{b:0,t:'"Baz"'}]},
+]},
+
+{id:'rx18',min:3,text:'"This is taking too long. I\'ve got Fortnite at nine." — DAZZA',sp:0,ch:[
+  {text:"Go play Fortnite. I'll be fine. I promise.",tag:'smart',hp:-16,ad:[-20,-12,-12],
+   r:[{b:0,t:'"...it IS a good session tonight"'},{b:2,t:'"Dazza we\'re WORKING"'}]},
+  {text:"What's your username? I'm actually decent.",tag:'wild',hp:-14,ad:[-18,-12,-10],
+   r:[{b:0,t:'"...BigDazza69"'},{b:1,t:'"DAZZA DON\'T"'}]},
+  {text:"Fortnite? Bro get on Minecraft.",tag:'bold',hp:12,ad:[18,10,12],
+   r:[{b:0,t:'"MINECRAFT IS FOR BABIES"'},{b:2,t:'"I play Minecraft"'}]},
+  {text:"Tell me your teammates I'll tell them you're busy.",tag:'wild',hp:5,ad:[8,6,8],
+   r:[{b:0,t:'"...that\'s actually helpful"'},{b:1,t:'"DAZZA"'}]},
+]},
+
+{id:'rx19',min:2,text:'"Oi, I\'m talking to ya." — BAZZA gets right in your face.',sp:2,ch:[
+  {text:"I can hear you Bazza. I'm right here.",tag:'smart',hp:5,ad:[4,4,10],
+   r:[{b:2,t:'"...fair point"'}]},
+  {text:"Your breath smells like a sausage roll and I respect that.",tag:'wild',hp:-8,ad:[-4,-6,-14],
+   r:[{b:2,t:'"It was a sausage roll"'}]},
+  {text:"Personal space, mate. Even in this situation.",tag:'bold',hp:10,ad:[8,8,16],
+   r:[{b:2,t:'"...okay yeah fair"'},{b:0,t:'"BAZZA"'}]},
+  {text:"I hear you loud and clear. Loud being the key word.",tag:'bold',hp:6,ad:[6,4,12],
+   r:[{b:2,t:'"...I do project"'}]},
+]},
+
+{id:'rx20',min:3,text:'ALL THREE: "Right, that\'s it. We\'re done talking."',sp:-1,ch:[
+  {text:"WAIT — Bunnings sausage sizzle is on this weekend.",tag:'aussie',hp:-30,ad:[-38,-32,-36],
+   r:[{b:0,t:'"THE BUNNINGS ONE??"'},{b:1,t:'"WHAT CHARITY"'},{b:2,t:'"If it\'s the footy club I\'m IN"'}]},
+  {text:"Can I at least give you my Spotify playlist? It's really good.",tag:'wild',hp:-8,ad:[-10,-8,-6],
+   r:[{b:0,t:'"What genre"'},{b:2,t:'"Bro if it\'s Aussie hip hop I\'m interested"'}]},
+  {text:"I've texted the address of the broken vending machine to all three of you.",tag:'smart',hp:-40,ad:[-50,-45,-50],
+   r:[{b:0,t:'"CHECK YOUR PHONE LADS"'},{b:2,t:'"LANE 4 SELF CHECKOUT AS WELL"'},{b:1,t:'"HE\'S FREE TO GO"'}]},
+  {text:"Cool. Final request — can someone feed my cat?",tag:'wild',hp:6,ad:[8,6,10],
+   r:[{b:2,t:'"...what kind of cat"'},{b:0,t:'"BAZZA"'}]},
+]},
+
+];
+
+// ── SPECIAL EVENTS ───────────────────────────────
+var SPECIALS = [
+  {t:'🐕 A STRAY DOG SPRINTS THROUGH!',fn:function(g){g.anger[0]=Math.max(0,g.anger[0]-20);g.anger[1]=Math.max(0,g.anger[1]-20);g.anger[2]=Math.max(0,g.anger[2]-20);doFlash('🐕 DOG SAVES YOU! (-20 anger all)','#c8e6c9')}},
+  {t:'📞 DAZZA\'S MUM IS RINGING!',fn:function(g){g.anger[0]=Math.max(0,g.anger[0]-38);doFlash('DAZZA\'S MUM: "GET HOME NOW!" 😂','#bbdefb')}},
+  {t:'🍦 ICE CREAM TRUCK JINGLING OUTSIDE!',fn:function(g){g.anger[0]=Math.max(0,g.anger[0]-15);g.anger[1]=Math.max(0,g.anger[1]-15);g.anger[2]=Math.max(0,g.anger[2]-15);doFlash('DISTRACTED BY MISTER WHIPPY 🍦','#fce4ec')}},
+  {t:'🐦 SEAGULL DIVEBOMBS DAZZA\'S HEAD!',fn:function(g){g.anger[0]=Math.min(100,g.anger[0]+14);g.anger[1]=Math.max(0,g.anger[1]-12);g.anger[2]=Math.max(0,g.anger[2]-12);doFlash('DAZZA VS SEAGULL — DAZZA LOSING 🐦','#fff9c4')}},
+  {t:'🍟 SHAZZA DROPS ALL HIS CHIPS!',fn:function(g){g.anger[1]=Math.min(100,g.anger[1]+18);doFlash('SHAZZA IS DEVASTATED 💔','#ffccbc')}},
+  {t:'💵 BAZZA FINDS A $20 ON THE GROUND!',fn:function(g){g.anger[2]=Math.max(0,g.anger[2]-32);doFlash('BAZZA\'S DAY JUST GOT BETTER 💵','#c8e6c9')}},
+  {t:'📺 STATE OF ORIGIN HIGHLIGHTS ON SOMEONE\'S PHONE!',fn:function(g){g.anger[0]=Math.max(0,g.anger[0]-28);g.anger[1]=Math.max(0,g.anger[1]-28);g.anger[2]=Math.max(0,g.anger[2]-28);g.escape=Math.min(100,g.escape+18);doFlash('FOOTY SAVES LIVES 📺','#fff9c4')}},
+  {t:'🚔 SOMEONE SPOTS A POLICE CAR IN THE CAR PARK!',fn:function(g){g.anger[0]=Math.max(0,g.anger[0]-15);g.anger[1]=Math.max(0,g.anger[1]-18);g.anger[2]=Math.max(0,g.anger[2]-14);g.escape=Math.min(100,g.escape+12);doFlash('COPS = EVERYONE NERVOUS 🚔','#e1f5fe')}},
+  {t:'🎵 A BANGER COMES ON FROM INSIDE WOOLIES!',fn:function(g){g.anger[0]=Math.max(0,g.anger[0]-12);g.anger[1]=Math.max(0,g.anger[1]-12);g.anger[2]=Math.max(0,g.anger[2]-12);doFlash('DAZZA STARTS NODDING HIS HEAD 🎵','#f3e5f5')}},
+  {t:'💨 SHAZZA ACCIDENTALLY FARTS LOUDLY!',fn:function(g){g.anger[1]=Math.min(100,g.anger[1]+10);g.anger[0]=Math.max(0,g.anger[0]-8);g.anger[2]=Math.max(0,g.anger[2]-8);doFlash('SHAZZA IS MORTIFIED 💨😳','#fff9c4')}},
+  {t:'🏪 WOOLIES SECURITY SLOWLY WALKS OUT BACK!',fn:function(g){g.anger[0]=Math.max(0,g.anger[0]-20);g.anger[1]=Math.max(0,g.anger[1]-18);g.anger[2]=Math.max(0,g.anger[2]-16);g.escape=Math.min(100,g.escape+14);doFlash('EVERYONE PLAYS IT COOL 🏪','#e8f5e9')}},
+  {t:'📱 BAZZA\'S FORTNITE SQUAD IS CALLING HIM!',fn:function(g){g.anger[2]=Math.max(0,g.anger[2]-25);doFlash('BAZZA: "I\'LL BE ON IN A SEC" 🎮','#ede7f6')}},
+];
+
+// ── GAME STATE ────────────────────────────────────
+var G = null;
+var timerInt = null;
+var animRaf = null;
+var usedIds = [];
+var comboCount = 0;
+var combTimer = null;
+
+function newGame(){
+  return {
+    anger:[18,22,12],
+    hp:100, round:1,
+    good:0, bad:0,
+    escapes:3, escape:0,
+    survived:0, phase:'choose',
+    specialCD:4,
+  };
+}
+
+// ── DOM HELPERS ───────────────────────────────────
+function el(id){return document.getElementById(id);}
+function doFlash(msg,bg){
+  var f=el('flash');
+  f.textContent=msg;f.style.background=bg||'#fff176';f.style.color='#1a1a1a';
+  f.classList.add('show');
+  setTimeout(function(){f.classList.remove('show');},1900);
+}
+function doBanner(msg){
+  var b=el('event-banner');b.textContent=msg;b.classList.add('show');
+  setTimeout(function(){b.classList.remove('show');},2800);
+}
+function hitWord(x,y){
+  var ws=['POW!!','SMACK!','OOF!!','BONK!','WHAM!','YOW!!','CRACK!','THUD!','BLAM!'];
+  var cs=['#d32f2f','#f57c00','#e91e63','#6a1b9a','#1565c0'];
+  var d=document.createElement('div');
+  d.className='hitw';d.textContent=ws[Math.floor(Math.random()*ws.length)];
+  d.style.color=cs[Math.floor(Math.random()*cs.length)];
+  d.style.left=(x+(Math.random()-.5)*100)+'px';d.style.top=(y+(Math.random()-.5)*60)+'px';
+  document.body.appendChild(d);setTimeout(function(){d.remove();},750);
+}
+function starBurst(x,y){
+  var d=document.createElement('div');d.className='starburst';
+  d.textContent='⭐';d.style.left=(x+(Math.random()-.5)*60)+'px';d.style.top=y+'px';
+  document.body.appendChild(d);setTimeout(function(){d.remove();},750);
+}
+function showBub(id,text,ms,angry){
+  var b=el(id);b.textContent=text;
+  b.className=b.className.replace(' show','').replace(' angry-bub','');
+  b.classList.add('show');
+  if(angry)b.classList.add('angry-bub');
+  setTimeout(function(){b.classList.remove('show');},ms||2200);
+}
+function hideBubs(){
+  ['bub-dazza','bub-shazza','bub-bazza','bub-player'].forEach(function(id){
+    el(id).classList.remove('show');
+  });
+}
+function shakeScreen(){
+  var s=el('scene');s.classList.add('shake');
+  setTimeout(function(){s.classList.remove('shake');},420);
+}
+function delay(ms){return new Promise(function(r){setTimeout(r,ms);});}
+
+// ── ANGER / FACE HELPERS ──────────────────────────
+function angerFace(a){
+  if(a<15)return'😶';if(a<30)return'😐';if(a<50)return'😤';
+  if(a<65)return'😠';if(a<80)return'😡';if(a<93)return'🤬';return'💢';
+}
+function playerFace(hp){
+  if(hp>85)return'😊';if(hp>70)return'😅';if(hp>55)return'😰';
+  if(hp>40)return'😨';if(hp>25)return'😱';if(hp>10)return'🥵';return'💀';
+}
+function angerCol(a){
+  if(a<30)return'#66bb6a';if(a<55)return'#ffa726';if(a<75)return'#ef5350';return'#b71c1c';
+}
+
+// ── RENDER ────────────────────────────────────────
+function render(){
+  if(!G)return;
+  var avg=(G.anger[0]+G.anger[1]+G.anger[2])/3;
+  var prox=avg/100;
+
+  // Anger bars
+  for(var i=0;i<3;i++){
+    var a=G.anger[i];
+    var bar=el('af-'+i);
+    bar.style.width=a+'%';
+    bar.style.background=angerCol(a);
+    if(a>80)bar.classList.add('danger');else bar.classList.remove('danger');
+  }
+  // Anger stars
+  el('anger-stars-d').style.opacity=G.anger[0]>85?'1':'0';
+  el('anger-stars-s').style.opacity=G.anger[1]>85?'1':'0';
+  el('anger-stars-b').style.opacity=G.anger[2]>85?'1':'0';
+
+  // Faces
+  el('dazza-face').textContent=angerFace(G.anger[0]);
+  el('shazza-face').textContent=angerFace(G.anger[1]);
+  el('bazza-face').textContent=angerFace(G.anger[2]);
+  el('player-face').textContent=playerFace(G.hp);
+
+  // Boys close in
+  var px=prox*110;
+  el('dazza-g').setAttribute('transform','translate('+px+',0)');
+  el('shazza-g').setAttribute('transform','translate(-'+px+',0)');
+  el('bazza-g').setAttribute('transform','translate(0,'+Math.min(px*0.8,80)+')');
+
+  // Motion lines & fists
+  var showMot=avg>55;
+  el('motion-lines').style.opacity=showMot?'1':'0';
+  el('dazza-fist').style.opacity=G.anger[0]>70?'1':'0';
+  el('shazza-fist').style.opacity=G.anger[1]>70?'1':'0';
+  el('bazza-fist-l').style.opacity=G.anger[2]>70?'1':'0';
+  el('bazza-fist-r').style.opacity=G.anger[2]>70?'1':'0';
+
+  // Sweat
+  el('sweat-g').style.opacity=G.hp<55?'1':'0';
+
+  // Arm flail when angry
+  var t=Date.now();
+  if(G.anger[0]>60){
+    var f0=Math.sin(t/110)*14;
+    el('dazza-arm-r').setAttribute('x2',(210+f0)+'');
+    el('dazza-arm-r').setAttribute('y2',(185+Math.abs(f0))+'');
+  }
+  if(G.anger[1]>60){
+    var f1=Math.sin(t/130)*14;
+    el('shazza-arm-l').setAttribute('x2',(555-f1)+'');
+    el('shazza-arm-l').setAttribute('y2',(185+Math.abs(f1))+'');
+  }
+  if(G.anger[2]>60){
+    var f2=Math.sin(t/100)*16;
+    el('bazza-arm-l').setAttribute('x2',(295+f2)+'');
+    el('bazza-arm-r').setAttribute('x2',(505-f2)+'');
+  }
+
+  // Player surrender arms when low hp
+  if(G.hp<40){
+    el('p-arm-l').setAttribute('x2','348');el('p-arm-l').setAttribute('y2','218');
+    el('p-arm-r').setAttribute('x2','452');el('p-arm-r').setAttribute('y2','218');
+  } else {
+    el('p-arm-l').setAttribute('x2','358');el('p-arm-l').setAttribute('y2','245');
+    el('p-arm-r').setAttribute('x2','442');el('p-arm-r').setAttribute('y2','245');
+  }
+
+  // HP bar above player
+  var hpPct=Math.max(0,G.hp)/100;
+  el('player-hp-fill').setAttribute('width',(58*hpPct)+'');
+  el('player-hp-fill').style.fill=G.hp>60?'#4caf50':G.hp>30?'#ff9800':'#f44336';
+
+  // Stats
+  el('s-hp').textContent=Math.max(0,Math.round(G.hp));
+  el('s-round').textContent=G.round;
+  el('s-time').textContent=G.survived+'s';
+  el('s-esc').textContent=G.escapes;
+  el('esc-fill').style.width=G.escape+'%';
+}
+
+function animLoop(){
+  render();
+  animRaf=requestAnimationFrame(animLoop);
+}
+
+// ── SITUATION ─────────────────────────────────────
+function pickSit(){
+  var pool=SITS.filter(function(s){return s.min<=G.round&&usedIds.indexOf(s.id)===-1;});
+  if(!pool.length){usedIds=[];return pickSit();}
+  var s=pool[Math.floor(Math.random()*pool.length)];
+  usedIds.push(s.id);return s;
+}
+
+function renderSit(sit){
+  el('sit-box').textContent=sit.text;
+  var ch=el('choices');ch.innerHTML='';
+  var tagMap={beg:'beg',smart:'smart',bold:'bold',wild:'wild',distract:'distract',aussie:'aussie'};
+  sit.ch.forEach(function(c){
+    var btn=document.createElement('button');
+    btn.className='cbtn';
+    var tag=tagMap[c.tag]||'beg';
+    // star hint: good hp = green star
+    var star=c.hp<=0?'⭐':'💀';
+    btn.innerHTML='<span class="ctag t-'+tag+'">'+c.tag.toUpperCase()+'</span>'+c.text+'<span class="star">'+star+'</span>';
+    btn.onclick=(function(ch){ return function(){ pickChoice(sit,ch); }; })(c);
+    ch.appendChild(btn);
+  });
+}
+
+// ── PICK CHOICE ───────────────────────────────────
+async function pickChoice(sit, choice){
+  if(!G||G.phase!=='choose')return;
+  G.phase='response';
+  document.querySelectorAll('.cbtn').forEach(function(b){b.disabled=true;});
+  hideBubs();
+
+  // Player bubble
+  showBub('bub-player','"'+choice.text+'"',3000);
+
+  // Apply anger
+  for(var i=0;i<3;i++){
+    G.anger[i]=Math.min(100,Math.max(0,G.anger[i]+(choice.ad[i]||0)));
+  }
+
+  // HP + effects
+  var cx=window.innerWidth/2, cy=window.innerHeight*0.38;
+  if(choice.hp>0){
+    G.hp=Math.max(0,G.hp-choice.hp);
+    shakeScreen();
+    for(var h=0;h<3;h++){setTimeout(function(){hitWord(cx+(Math.random()-.5)*160,cy+(Math.random()-.5)*80);},h*120);}
+    doFlash('💀 -'+choice.hp+' HP  THAT MADE IT WORSE','#ffcdd2');
+    G.bad++;
+  } else if(choice.hp<0){
+    G.escape=Math.min(100,G.escape+(-choice.hp*0.6));
+    for(var s=0;s<2;s++){setTimeout(function(){starBurst(cx+(Math.random()-.5)*100,cy);},s*150);}
+    doFlash('⭐ SMOOTH! ESCAPE +'+ Math.round(-choice.hp*0.6)+'%','#c8e6c9');
+    G.good++;
+    // Combo
+    comboCount++;
+    el('s-combo').textContent='x'+comboCount;
+    var cbd=el('combo-display');
+    cbd.textContent=comboCount+'× SMOOTH TALKER';cbd.classList.add('show');
+    clearTimeout(combTimer);
+    combTimer=setTimeout(function(){cbd.classList.remove('show');if(comboCount>0)comboCount=0;el('s-combo').textContent='x1';},3000);
+    if(comboCount>=3){G.escape=Math.min(100,G.escape+12);doFlash('🔥 '+comboCount+'× COMBO BONUS! +12% ESCAPE','#fff176');}
+  } else {
+    G.good++;
+  }
+
+  // Boy replies
+  var bids=['bub-dazza','bub-shazza','bub-bazza'];
+  for(var j=0;j<choice.r.length;j++){
+    await delay(500+j*620);
+    var rep=choice.r[j];
+    if(rep.b>=0&&rep.b<=2){
+      showBub(bids[rep.b],rep.t,2400,G.anger[rep.b]>70);
+    }
+  }
+  await delay(choice.r.length*620+1100);
+
+  // Escape check
+  if(G.escape>=100){
+    G.escapes--;G.escape=0;
+    if(G.escapes<=0){winGame();return;}
+    doFlash('🏃 ROUND ESCAPED! '+G.escapes+' lives left','#bbdefb');
+    G.round=Math.min(6,G.round+1);
+    await delay(1500);
+  }
+
+  // Death checks
+  if(G.hp<=0){bashed();return;}
+  if(G.anger.every(function(a){return a>=97;})){bashed();return;}
+
+  // Special event?
+  G.specialCD--;
+  if(G.specialCD<=0&&Math.random()<0.28){
+    var ev=SPECIALS[Math.floor(Math.random()*SPECIALS.length)];
+    doBanner(ev.t);ev.fn(G);
+    G.specialCD=3+Math.floor(Math.random()*3);
+    await delay(1800);
+  }
+
+  // Passive escalation every 4 turns
+  var total=G.good+G.bad;
+  if(total%4===0&&total>0){
+    G.round=Math.min(6,G.round+1);
+    G.anger=G.anger.map(function(a){return Math.min(100,a+G.round*2);});
+  }
+
+  G.phase='choose';
+  renderSit(pickSit());
+}
+
+// ── WIN / LOSE ─────────────────────────────────────
+var DEATH_MSGS=[
+  '"Should\'ve mentioned the jammed vending machine."',
+  '"The Zooper Dooper offer would\'ve worked mate."',
+  '"Bazza said it wasn\'t personal. It was."',
+  '"Classic behind-Woolies energy. Classic."',
+  '"Dazza sends his regards. Shazza doesn\'t."',
+  '"In hindsight — walk the other way."',
+  '"Bazza felt bad afterwards. Briefly."',
+  '"The Tim Tam was your strongest card. Unused."',
+  '"You had the vending machine info and sat on it. Devastating."',
+  '"Shazza kept the Zooper Dooper. Didn\'t even share it."',
+];
+var WIN_MSGS=[
+  'Shazza still talks about the Zooper Dooper negotiation.',
+  'Bazza sent you a Facebook friend request.',
+  'You became a legend behind Woolies.',
+  'Dazza nodded at you in Coles last Tuesday.',
+  'Shazza follows your YouTube channel now. (47 subscribers → 48)',
+  'Bazza finished his Cert III. You inspired him.',
+  'The vending machine tip changed everyone\'s lives.',
+];
+function getRating(ratio){
+  if(ratio>0.8)return'🏆 SILVER TONGUE GOD';
+  if(ratio>0.6)return'💬 SMOOTH OPERATOR';
+  if(ratio>0.4)return'😅 LUCKY ESCAPE';
+  return'😬 BARELY SCRAPED THROUGH';
+}
+function bashed(){
+  G.phase='over';clearInterval(timerInt);
+  var avg=Math.round(G.anger.reduce(function(a,b){return a+b;},0)/3);
+  // Boys rush in
+  el('dazza-g').setAttribute('transform','translate(160,0)');
+  el('shazza-g').setAttribute('transform','translate(-160,0)');
+  el('bazza-g').setAttribute('transform','translate(0,120)');
+  for(var i=0;i<12;i++){
+    (function(ii){setTimeout(function(){
+      hitWord(window.innerWidth/2+(Math.random()-.5)*250,window.innerHeight*0.35+(Math.random()-.5)*100);
+    },ii*90);})(i);
+  }
+  el('ov-title').textContent='💀 YA GOT BASHED';
+  el('ov-title').style.color='#c62828';
+  el('ov-sub').innerHTML='They got ya. Classic.<br>Survived: <b>'+G.survived+'s</b> | Good picks: <b>'+G.good+'</b> | Bad: <b>'+G.bad+'</b><br>Final avg anger: <b>'+avg+'%</b>';
+  el('ov-stats').style.display='block';
+  el('ov-stats').innerHTML='💀 HP at death: <b>'+Math.max(0,Math.round(G.hp))+'</b><br>🎯 Choices made: <b>'+(G.good+G.bad)+'</b><br>📍 Round reached: <b>'+G.round+'</b>';
+  el('ov-extra').textContent=DEATH_MSGS[Math.floor(Math.random()*DEATH_MSGS.length)];
+  el('ov-btn').textContent='↺ Have Another Go (lol)';
+  el('ov-btn').className='obtn red';
+  el('overlay').classList.remove('hidden');
+}
+function winGame(){
+  G.phase='over';clearInterval(timerInt);
+  var ratio=G.good/Math.max(1,G.good+G.bad);
+  el('ov-title').textContent='🏃 LEGGED IT!';
+  el('ov-title').style.color='#2e7d32';
+  el('ov-sub').innerHTML='You absolute legend. Talked ya way right out.<br>Survived: <b>'+G.survived+'s</b> | Rating: <b>'+getRating(ratio)+'</b>';
+  el('ov-stats').style.display='block';
+  el('ov-stats').innerHTML='⭐ Good picks: <b>'+G.good+'</b><br>💀 Bad picks: <b>'+G.bad+'</b><br>📍 Rounds survived: <b>'+G.round+'</b>';
+  el('ov-extra').textContent=WIN_MSGS[Math.floor(Math.random()*WIN_MSGS.length)];
+  el('ov-btn').textContent='▶ Go Again';
+  el('ov-btn').className='obtn green';
+  el('overlay').classList.remove('hidden');
+}
+
+// ── START ─────────────────────────────────────────
+function startGame(){
+  G=newGame();usedIds=[];comboCount=0;
+  el('overlay').classList.add('hidden');
+  hideBubs();
+  el('dazza-g').setAttribute('transform','translate(0,0)');
+  el('shazza-g').setAttribute('transform','translate(0,0)');
+  el('bazza-g').setAttribute('transform','translate(0,0)');
+  el('ov-stats').style.display='none';
+  el('s-combo').textContent='x1';
+  el('combo-display').classList.remove('show');
+  clearInterval(timerInt);
+  timerInt=setInterval(function(){
+    G.survived++;el('s-time').textContent=G.survived+'s';
+    // Passive anger rise
+    if(G.survived%18===0){
+      G.anger=G.anger.map(function(a){return Math.min(100,a+3);});
+      if(G.anger.every(function(a){return a>=98;}))bashed();
+    }
+  },1000);
+  G.specialCD=4;G.phase='choose';
+  renderSit(pickSit());
+  doFlash('💀 GOOD LUCK MATE 😬','#fff9c4');
+}
+
+// ── BOOT ──────────────────────────────────────────
+G=newGame();
+el('overlay').classList.remove('hidden');
+animLoop();
+</script>
+</body>
+</html>
